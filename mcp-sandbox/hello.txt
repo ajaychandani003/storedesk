@@ -1,0 +1,3 @@
+Welcome to MCP Filesystem!
+
+This is a test file for learning Model Context Protocol.
