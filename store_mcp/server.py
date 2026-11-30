@@ -216,6 +216,9 @@ def shipping_policy() -> str:
     """Read the StoreDesk shipping policy."""
     return read_policy_file("shipping-policy.md")
 
+
+    
+
 @mcp.prompt()
 def draft_apology(order_id: str) -> str:
     """

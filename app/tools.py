@@ -347,7 +347,7 @@ def search_products(
     params = [f"%{query}%", f"%{query}%"]
 
     if category:
-        sql += " AND category = ?"
+        sql += " AND LOWER(TRIM(category)) = LOWER(?)"
         params.append(category.strip())
 
     sql += " ORDER BY name LIMIT ?"
