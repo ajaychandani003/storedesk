@@ -1,103 +1,49 @@
 
-import asyncio
-import json
-from pathlib import Path
-
 from app.triage import classify_ticket
-from app.agent_loop import run_agent
+from app.agent import run_agent
 
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+def main():
+    print("=" * 55)
+    print("       StoreDesk - Customer Support Assistant")
+    print("       Powered by Strands Agents + Amazon Nova Pro")
+    print("=" * 55)
 
-PROMPT_PATH = BASE_DIR / "prompts" / "system.md"
-
-
-def load_system_prompt() -> str:
-    """Load the StoreDesk system prompt."""
-
-    if not PROMPT_PATH.is_file():
-        raise FileNotFoundError(
-            f"System prompt not found: {PROMPT_PATH}"
-        )
-
-    return PROMPT_PATH.read_text(encoding="utf-8")
-
-
-async def process_customer_message(
-    user_message: str,
-    system_prompt: str
-):
-    """Run triage followed by the MCP-powered agent."""
-
-    print("\nClassifying customer message...")
-
-    triage_result = classify_ticket(user_message)
-
-    triage_data = triage_result.model_dump()
-
-    print("\nTRIAGE RESULT:")
-    print(
-        json.dumps(
-            triage_data,
-            indent=2,
-            ensure_ascii=False
-        )
-    )
-
-    response = await run_agent(
-        user_message=user_message,
-        system_prompt=system_prompt,
-        triage=triage_data
-    )
-
-    return response
-
-
-async def main():
-
-    print("=" * 60)
-    print("       StoreDesk AI Customer Support")
-    print("=" * 60)
-
-    try:
-        system_prompt = load_system_prompt()
-
-    except Exception as exc:
-        print(f"Unable to load system prompt: {exc}")
-        return
-
-    print("\nType 'exit' or 'quit' to stop.")
+    print("\nType 'exit' or 'quit' to stop.\n")
 
     while True:
-
         try:
-            user_message = input("\nCustomer: ").strip()
+            user_message = input("Customer: ").strip()
 
-        except (EOFError, KeyboardInterrupt):
-            print("\nGoodbye!")
-            break
+            if not user_message:
+                continue
 
-        if user_message.lower() in ("exit", "quit"):
-            print("\nGoodbye!")
-            break
+            if user_message.lower() in {"exit", "quit"}:
+                print("Goodbye!")
+                break
 
-        if not user_message:
-            continue
+            # Step 1: Classify the customer message
+            triage = classify_ticket(user_message)
 
-        try:
-            response = await process_customer_message(
-                user_message=user_message,
-                system_prompt=system_prompt
-            )
+            print("\n[Ticket Classification]")
+            print(triage)
 
-            print("\n" + "=" * 60)
-            print("STORE DESK")
-            print("=" * 60)
+            # Step 2: Pass the message and classification to Strands
+            response = run_agent(user_message, triage)
+
+            # Step 3: Display the final response
+            print("\n[StoreDesk Assistant]")
             print(response)
+            print("\n" + "-" * 55 + "\n")
 
-        except Exception as exc:
-            print("\nApplication error:", str(exc))
+        except KeyboardInterrupt:
+            print("\nGoodbye!")
+            break
+
+        except Exception as error:
+            print(f"\nAn error occurred: {error}")
+            print("Please try again.\n")
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    main()
