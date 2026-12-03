@@ -218,15 +218,17 @@ def check_return_eligibility(order_id: str):
             "reason": "The order has no items to return."
         }
 
-    # Prefer the actual delivery date.
+   # Return eligibility must be calculated from the actual delivery date.
     delivery_date = order.get("delivered_at")
-    date_source = "delivery date"
 
-    # Temporary fallback for the current seed database.
-    # created_at is NOT the same as delivered_at.
     if not delivery_date:
-        delivery_date = order.get("created_at")
-        date_source = "order creation date (delivery date unavailable)"
+        return {
+            "eligible": False,
+            "reason": (
+                "The actual delivery date is unavailable. "
+                "Return eligibility cannot be confirmed."
+            )
+        }
 
     parsed_delivery_date = parse_date(delivery_date)
 
@@ -291,22 +293,16 @@ def check_return_eligibility(order_id: str):
             )
         }
 
-    date_note = ""
-    if date_source != "delivery date":
-        date_note = (
-            " Note: the current database has no delivered_at value; "
-            "this check used the order creation date as a temporary proxy."
-        )
+   
 
-    if final_sale_items:
-        return {
-            "eligible": True,
-            "reason": (
-                f"Eligible for return within the 30-day window. "
-                f"{len(returnable_items)} item(s) can be returned; "
-                f"{len(final_sale_items)} final-sale item(s) are excluded."
-                f"{date_note}"
-            )
+        if final_sale_items:
+            return {
+                "eligible": True,
+                "reason": (
+                    f"Eligible for return within the 30-day window. "
+                    f"{len(returnable_items)} item(s) can be returned; "
+                    f"{len(final_sale_items)} final-sale item(s) are excluded."
+                )
         }
 
     return {
@@ -315,7 +311,6 @@ def check_return_eligibility(order_id: str):
             f"Eligible for return. The order is within the 30-day "
             f"return window ({days_since_delivery} days). "
             f"No final-sale items were found."
-            f"{date_note}"
         )
     }
 

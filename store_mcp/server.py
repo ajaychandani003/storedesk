@@ -117,9 +117,23 @@ mcp = FastMCP(
 @mcp.tool()
 def get_order(order_id: str) -> dict | None:
     """
-    Look up one order by its ID.
+    Retrieve details of a specific existing order using its order ID.
 
-    Returns order details if found, otherwise None.
+    Use this tool when the customer explicitly asks about:
+    - Order status
+    - Order details or items
+    - Order creation or delivery information
+    - Whether an order has been delivered
+
+    Do NOT use this tool when:
+    - The customer only mentions an order number incidentally.
+    - The customer asks about product prices or catalogue information.
+    - The customer asks about general shipping or return policies.
+    - The customer asks whether an order is eligible for return.
+      Use check_return_eligibility for that question instead.
+
+    Pass the order ID exactly as supplied by the customer.
+    Never silently change, normalize, or guess an order ID.
     """
     order_id = validate_order_id(order_id)
 
@@ -129,9 +143,19 @@ def get_order(order_id: str) -> dict | None:
 @mcp.tool()
 def list_customer_orders(email: str) -> list[dict]:
     """
-    List orders associated with a customer email address.
+    Retrieve the order history associated with a customer's email address.
 
-    Returns an empty list when no orders are found.
+    Use this tool when the customer explicitly asks to:
+    - View their previous orders
+    - List all orders
+    - Check their order history
+
+    Do NOT use this tool for retrieving one specific order.
+    Use get_order for a specific order ID.
+
+    An email address alone does not prove customer identity.
+    Authentication and authorization must be enforced by the
+    application before exposing customer order information.
     """
     email = validate_email(email)
 
@@ -145,10 +169,22 @@ def search_products(
     category: str | None = None,
 ) -> list[dict]:
     """
-    Search products by name or category.
+    Search the product catalogue using a product name, keyword,
+    or product category.
 
-    Limit must be between 1 and 50.
-    Category is optional.
+    Use this tool when the customer asks about:
+    - Product prices
+    - Product availability in the catalogue
+    - Product names or details
+    - Products in a particular category
+    - Finding or comparing catalogue products
+
+    If the customer asks about a product price, use this tool
+    even if they incidentally mention an order number.
+
+    Do NOT use this tool to retrieve a customer's purchased items
+    or order history. Use get_order or list_customer_orders
+    for those requests.
     """
     query = validate_search_query(query)
     limit = validate_search_limit(limit)
@@ -161,16 +197,35 @@ def search_products(
     )
 
 
-@mcp.tool()
-def check_return_eligibility(order_id: str) -> dict:
-    """
-    Check whether an order meets the basic return eligibility rules.
 
-    This is an eligibility check, not final return approval.
+@mcp.tool(
+    description="""
+    Perform a preliminary return eligibility check for a specific order.
+
+    USE this tool ONLY when the customer explicitly asks whether
+    a particular order or its items can be returned.
+
+    DO NOT use this tool for:
+    - General return-window questions.
+    - General return-policy questions.
+    - Return fees or refund timelines.
+    - Messages that merely mention an order number.
+
+    For general policy questions, answer directly using the
+    return policy instructions in the system prompt.
+
+    Preserve the exact order ID supplied by the customer.
+    Never modify or normalize an order ID.
+
+    This tool performs a preliminary eligibility check only.
+    It does not approve or process a return.
     """
+)
+def check_return_eligibility(order_id: str) -> dict:
     order_id = validate_order_id(order_id)
 
     return check_return_data(order_id)
+
 
 
 

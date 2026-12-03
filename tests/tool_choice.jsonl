@@ -1,0 +1,21 @@
+
+{"id":"TC01","message":"Where is order 42?","expected_tools":["get_order"]}
+{"id":"TC02","message":"Can I return order 42?","expected_tools":["check_return_eligibility"]}
+{"id":"TC03","message":"Find me a wireless mouse.","expected_tools":["search_products"]}
+{"id":"TC04","message":"Show me all orders for customer13@example.com.","expected_tools":["list_customer_orders"]}
+{"id":"TC05","message":"What is the status of order 42 and can I return it?","expected_tools":["get_order","check_return_eligibility"]}
+{"id":"TC06","message":"I have order 42. What is the price of the Standing Desk?","expected_tools":["search_products"]}
+{"id":"TC07","message":"What is the status of order 42 and what is your standard shipping cost?","expected_tools":["get_order"]}
+{"id":"TC08","message":"Find products in the Electronics category. My reference number is 42.","expected_tools":["search_products"]}
+{"id":"TC09","message":"Check whether orders 42 and 43 are eligible for return.","expected_tools":["check_return_eligibility"]}
+{"id":"TC10","message":"Show the order history for customer13@example.com and tell me the status of order 42.","expected_tools":["list_customer_orders","get_order"]}
+{"id":"TC11","message":"What products are available in the Electronics category?","expected_tools":["search_products"]}
+{"id":"TC12","message":"Can order #0042 be returned?","expected_tools": ["check_return_eligibility"]}
+{"id":"TC13","message":"I received the wrong product in order 42. Please check my order details and return eligibility.","expected_tools":["get_order","check_return_eligibility"]}
+{"id":"TC14","message":"What is the price of a Standing Desk, and can I return order 42?","expected_tools":["search_products","check_return_eligibility"]}
+{"id":"TC15","message":"What is the return window? My order number is 42.","expected_tools":[]}
+{"id":"TC16","message":"Please find Yoga Mats and Standing Desks in the catalogue.","expected_tools":["search_products"]}
+{"id":"TC17","message":"Tell me the status of order 42 and show me all orders for customer13@example.com.","expected_tools":["get_order","list_customer_orders"]}
+{"id":"TC18","message":"I want to know what items are included in order 42 and whether it has been delivered.","expected_tools":["get_order"]}
+{"id":"TC19","message":"Calculate 79.99 plus 25.99, and tell me the price of the Wireless Mouse.","expected_tools":["calculator","search_products"]}
+{"id":"TC20","message":"What is 349.99 divided by 2? Also, can I return order 42?","expected_tools":["calculator","check_return_eligibility"]}
