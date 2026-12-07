@@ -12,7 +12,7 @@ MODEL_ID = os.getenv(
     "apac.amazon.nova-pro-v1:0"
 )
 
-AWS_REGION = "ap-south-1"
+AWS_REGION = "ap-southeast-2"
 
 MCP_ENDPOINT = os.getenv(
     "STORE_DESK_MCP_URL",

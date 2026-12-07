@@ -315,35 +315,45 @@ def check_return_eligibility(order_id: str):
     }
 
 
+
 def search_products(
-    query: str,
+    query: str | None = None,
     limit: int = 10,
     category: str | None = None
 ) -> list[dict]:
     """Search products by name or category."""
 
-    query = query.strip()
-
-    if not query:
-        raise ValueError("Search query cannot be empty.")
-
     if not 1 <= limit <= 50:
         raise ValueError("Limit must be between 1 and 50.")
+
+    if query is not None:
+        query = query.strip()
+        if not query:
+            query = None
+
+    if category is not None:
+        category = category.strip()
+        if not category:
+            category = None
+
+    if query is None and category is None:
+        raise ValueError("Please provide a search query or category.")
 
     sql = """
         SELECT id, name, category, price, final_sale
         FROM products
-        WHERE (
-            name LIKE ?
-            OR category LIKE ?
-        )
+        WHERE 1 = 1
     """
 
-    params = [f"%{query}%", f"%{query}%"]
+    params = []
+
+    if query:
+        sql += " AND (name LIKE ? OR category LIKE ?)"
+        params.extend([f"%{query}%", f"%{query}%"])
 
     if category:
         sql += " AND LOWER(TRIM(category)) = LOWER(?)"
-        params.append(category.strip())
+        params.append(category)
 
     sql += " ORDER BY name LIMIT ?"
     params.append(limit)

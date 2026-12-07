@@ -1,0 +1,5 @@
+@"{
+    "maxTokens": 512,
+    "temperature": 0.7
+}
+"@ | Set-Content -Encoding ascii inference-config.json

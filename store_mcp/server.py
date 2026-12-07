@@ -57,8 +57,11 @@ def validate_email(email: str) -> str:
     return email
 
 
-def validate_search_query(query: str) -> str:
-    """Validate and normalize a product search query."""
+def validate_search_query(query: str | None) -> str | None:
+    """Validate and normalize an optional product search query."""
+
+    if query is None:
+        return None
 
     if not isinstance(query, str):
         raise ValueError("Invalid query: must be a string.")
@@ -66,10 +69,12 @@ def validate_search_query(query: str) -> str:
     query = query.strip()
 
     if not query:
-        raise ValueError("Invalid query: search query is required.")
+        return None
 
     if len(query) > 100:
-        raise ValueError("Invalid query: maximum length is 100 characters.")
+        raise ValueError(
+            "Invalid query: maximum length is 100 characters."
+        )
 
     return query
 
@@ -164,37 +169,23 @@ def list_customer_orders(email: str) -> list[dict]:
 
 @mcp.tool()
 def search_products(
-    query: str,
+    query: str | None = None,
     limit: int = 10,
-    category: str | None = None,
-) -> list[dict]:
-    """
-    Search the product catalogue using a product name, keyword,
-    or product category.
-
-    Use this tool when the customer asks about:
-    - Product prices
-    - Product availability in the catalogue
-    - Product names or details
-    - Products in a particular category
-    - Finding or comparing catalogue products
-
-    If the customer asks about a product price, use this tool
-    even if they incidentally mention an order number.
-
-    Do NOT use this tool to retrieve a customer's purchased items
-    or order history. Use get_order or list_customer_orders
-    for those requests.
-    """
+    category: str | None = None
+):
     query = validate_search_query(query)
     limit = validate_search_limit(limit)
     category = validate_category(category)
+
+    if query is None and category is None:
+        raise ValueError("Please provide a product search query or category.")
 
     return search_products_data(
         query=query,
         limit=limit,
         category=category,
     )
+
 
 
 

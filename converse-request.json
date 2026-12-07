@@ -1,0 +1,16 @@
+{
+    "messages": [
+        {
+            "role": "user",
+            "content": [
+                {
+                    "text": "Hello, explain Agentic AI in simple words."
+                }
+            ]
+        }
+    ],
+    "inferenceConfig": {
+        "maxTokens": 200,
+        "temperature": 0.3
+    }
+}

@@ -1,0 +1,11 @@
+@"[
+    {
+        "role": "user",
+        "content": [
+            {
+                "text": "Hello, explain Agentic AI."
+            }
+        ]
+    }
+]
+"@ | Set-Content -Encoding ascii messages.json
