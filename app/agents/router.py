@@ -1,7 +1,8 @@
-
+import re
+from pathlib import Path
 from strands import Agent
 from strands.models import BedrockModel
-
+from strands.session import FileSessionManager
 from app.agents.orders import orders_specialist
 from app.agents.returns import returns_specialist
 from app.agents.product import product_specialist
@@ -10,6 +11,9 @@ from app.agents.product import product_specialist
 ROUTER_MODEL_ID = "apac.amazon.nova-pro-v1:0"
 
 AWS_REGION = "ap-southeast-2"
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_SESSIONS_DIR = PROJECT_ROOT / "sessions"
 
 
 
@@ -78,6 +82,32 @@ RESPONSE RULES
 15. Organize multi-intent responses into clearly labeled
     sections when appropriate.
 
+IMPORTANT SPECIALIST ROUTING RULES
+
+1. For return, refund, damaged product, defective product,
+   or exchange requests, use returns_specialist as the
+   primary specialist.
+
+2. Do not call orders_specialist just because the customer
+   mentioned an order number.
+
+3. The returns_specialist is responsible for handling
+   return-related requests, including damaged products.
+
+4. Do not add order details, customer details, or additional
+   questions unless they are necessary to resolve the request.
+
+5. Preserve the returns_specialist's verified instructions,
+   return label URLs, decisions, and limitations.
+
+6. Never contradict or unnecessarily rewrite a specialist's
+   response.
+
+7. When handling a follow-up or resumed-session turn, include all
+   relevant context from earlier turns in the conversation (such as
+   the order number, whether the product is damaged, or the return
+   reason) when calling a specialist.
+
 CUSTOMER-FACING OUTPUT
 
 16. Return only the final customer-facing response.
@@ -102,11 +132,24 @@ OUT-OF-SCOPE REQUESTS
 
 
 
-def create_router():
+def create_router(
+    session_id: str | None = None,
+    storage_dir: str | Path | None = None,
+):
     model = BedrockModel(
         model_id=ROUTER_MODEL_ID,
         region_name=AWS_REGION
     )
+
+    session_manager = None
+
+    if session_id:
+        resolved_dir = Path(storage_dir) if storage_dir else DEFAULT_SESSIONS_DIR
+        resolved_dir.mkdir(parents=True, exist_ok=True)
+        session_manager = FileSessionManager(
+            session_id=session_id,
+            storage_dir=str(resolved_dir)
+        )
 
     router = Agent(
         model=model,
@@ -115,16 +158,24 @@ def create_router():
             returns_specialist,
             product_specialist
         ],
-        system_prompt=ROUTER_SYSTEM_PROMPT
+        system_prompt=ROUTER_SYSTEM_PROMPT,
+        session_manager=session_manager,
+        callback_handler=None
     )
 
     return router
 
 
 
-def run_router(user_message: str):
-    print("\n[1] Creating Router...")
-    router = create_router()
+def run_router(
+    user_message: str,
+    session_id: str | None = None,
+    router: Agent | None = None,
+    storage_dir: str | Path | None = None,
+):
+    if router is None:
+        print("\n[1] Creating Router...")
+        router = create_router(session_id=session_id, storage_dir=storage_dir)
 
     print("[2] Sending request to Router...")
     result = router(user_message)
@@ -136,15 +187,23 @@ def run_router(user_message: str):
         message = result.message
         content = message.get("content", [])
 
+
         final_text = "\n".join(
             block["text"]
             for block in content
             if isinstance(block, dict) and "text" in block
         )
 
+        # Remove internal thinking blocks from displayed output.
+        final_text = re.sub(
+            r"<thinking>.*?</thinking>",
+            "",
+            final_text,
+            flags=re.IGNORECASE | re.DOTALL
+        )
+
         return final_text.strip()
 
-    return str(result)
 
 
 

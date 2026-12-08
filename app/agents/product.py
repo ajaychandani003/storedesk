@@ -78,7 +78,8 @@ def product_specialist(request: str) -> str:
         agent = Agent(
             model=model,
             tools=product_tools,
-            system_prompt=PRODUCT_SYSTEM_PROMPT
+            system_prompt=PRODUCT_SYSTEM_PROMPT,
+            callback_handler=None
         )
 
         result = agent(request)

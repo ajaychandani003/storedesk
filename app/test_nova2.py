@@ -4,7 +4,7 @@ import boto3
 # Create AWS session using IAM user profile
 session = boto3.Session(
     profile_name="ajay.agenticai",
-    region_name="ap-south-1"
+    region_name="ap-southeast-2"
 )
 
 # Create Bedrock Runtime client

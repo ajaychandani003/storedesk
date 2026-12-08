@@ -1,73 +1,14 @@
 import json
-
-from pathlib import Path
-from strands import Agent, tool
-from strands.models import BedrockModel
-from strands.tools.mcp import MCPClient
 from typing import Literal
+
 from pydantic import BaseModel, Field
+from strands import Agent, tool
 
-from app.agent_mcp import AWS_REGION, MODEL_ID, MCP_ENDPOINT
-
-
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-
-RETURNS_POLICY_PATH = PROJECT_ROOT / "docs" / "returns-policy.md"
-
-RETURNS_POLICY = RETURNS_POLICY_PATH.read_text(encoding="utf-8")
-
-
-RETURNS_SYSTEM_PROMPT = f"""
-You are the StoreDesk Returns Specialist.
-
-Your responsibility is to handle:
-- Return eligibility questions about specific orders.
-- Return and refund policy questions.
-- Return fees and refund timelines.
-- Damaged, incorrect, or defective product complaints related to returns.
-- Return process and exchange questions.
-
-StoreDesk Returns Policy:
-{RETURNS_POLICY}
-
-Rules:
-1. For a specific order eligibility question, use
-   check_return_eligibility.
-2. Use get_order when you need specific order or product details.
-3. For general policy questions, answer directly using the policy.
-   Do not call order tools just because an order number is mentioned.
-4. Never invent delivery dates, order details, or eligibility results.
-5. The return window is 30 calendar days from delivery, not purchase.
-6. Final-sale products are excluded from standard change-of-mind returns.
-7. Explain the documented exceptions for damaged, incorrect,
-   or defective products accurately.
-8. The standard return fee is $5 per approved return request.
-9. Do not claim a return or refund has been approved.
-10. Do not promise that a refund or replacement has been processed.
-11. Customers must receive return instructions before shipping
-    products back.
-12. If important information is unavailable, explain the limitation.
-13. Never silently modify an order ID.
-
-Your task is to prepare a clear, accurate customer-facing draft.
-
-Do not make decisions or promises beyond the available tool results
-and the approved returns policy.
-
-14. Answer all return-related questions in the customer's request,
-    including damaged-product procedures and refund timelines.
-
-15. If the customer asks about a refund timeline, explain the
-    documented inspection and payment-provider timelines.
-
-16. If an order has not been delivered, explain the refund
-    timeline conditionally. Do not imply that a return or refund
-    process has already started.
-
-17. Do not retrieve the same order details multiple times unless
-    necessary.
-
-"""
+from app.flows.returns_graph import (
+    RETURNS_POLICY,
+    create_model,
+    run_returns_graph,
+)
 
 
 
@@ -103,6 +44,11 @@ REVIEW RULES
 
 7. Check that customers are not instructed to ship products
    before receiving return authorization and instructions.
+   Note: When VERIFIED ELIGIBILITY RESULT has status "ELIGIBLE",
+   providing a mock return label URL from the returns workflow
+   (e.g., https://storedesk.example.com/mock-labels/...) is expected
+   and compliant, provided final refund approval is still stated as
+   subject to inspection.
 
 8. Check that the response does not promise an unapproved
    refund, replacement, exchange, or other action.
@@ -142,15 +88,6 @@ customer-facing answer.
 
 
 
-def create_model():
-    """Create the configured Amazon Bedrock model."""
-
-    return BedrockModel(
-        model_id=MODEL_ID,
-        region_name=AWS_REGION
-    )
-
-
 class PolicyCheckResult(BaseModel):
     status: Literal["PASS", "FAIL"]
 
@@ -166,25 +103,47 @@ class PolicyCheckResult(BaseModel):
 
 
 
+
 def run_policy_checker(
     request: str,
-    specialist_draft: str
+    specialist_draft: str,
+    eligibility_result: str | None = None
 ) -> PolicyCheckResult:
 
     checker = Agent(
         model=create_model(),
         tools=[],
-        system_prompt=POLICY_CHECKER_SYSTEM_PROMPT
+        system_prompt=POLICY_CHECKER_SYSTEM_PROMPT,
+        callback_handler=None
+    )
+
+    verified_result = (
+        eligibility_result
+        if eligibility_result
+        else "Not available. Do not assume eligibility."
     )
 
     checker_request = f"""
 CUSTOMER REQUEST:
 {request}
 
+VERIFIED ELIGIBILITY RESULT:
+{verified_result}
+
 RETURNS SPECIALIST DRAFT:
 {specialist_draft}
 
-Review the draft against the official policy.
+Review the draft against the official policy and
+the verified eligibility result.
+
+Important:
+- Treat the verified result as the source of truth
+  for preliminary order eligibility.
+- Do not confuse preliminary eligibility with
+  final return approval.
+- Do not invent missing order or product details.
+- If eligibility information is unavailable,
+  do not assume that the order is eligible.
 
 Return only the required JSON object.
 """
@@ -193,7 +152,6 @@ Return only the required JSON object.
 
     raw_output = str(result).strip()
 
-    # Remove Markdown JSON fences if the model includes them.
     if raw_output.startswith("```"):
         raw_output = raw_output.split("\n", 1)[1]
         raw_output = raw_output.rsplit("```", 1)[0].strip()
@@ -209,58 +167,59 @@ Return only the required JSON object.
 
 
 
+
+
 @tool
 def returns_specialist(request: str) -> str:
     """
     Handles customer requests about return eligibility, returns,
     refunds, return fees, refund timelines, damaged or incorrect
     products, defective products, and exchange policies.
-
-    Use this specialist when the customer asks about returning
-    a product or understanding StoreDesk's return and refund policy.
-
-    Do not use it for ordinary order-status questions or
-    product catalogue and pricing questions.
     """
+    print("\n[Returns] Using returns workflow graph...")
 
-    model = create_model()
+    graph_result, eligibility_result = run_returns_graph(request)
+    print("\n[DEBUG] Structured Eligibility Result:")
+    print(eligibility_result)
 
-    with MCPClient(url=MCP_ENDPOINT) as mcp_client:
-
-        available_tools = mcp_client.list_tools_sync()
-
-        allowed_tool_names = {
-            "get_order",
-            "check_return_eligibility"
-        }
-
-        returns_tools = [
-            item
-            for item in available_tools
-            if item.tool_name in allowed_tool_names
-        ]
-
-        agent = Agent(
-            model=model,
-            tools=returns_tools,
-            system_prompt=RETURNS_SYSTEM_PROMPT
+    if graph_result.status.value != "completed":
+        raise RuntimeError(
+            f"Returns graph execution failed. "
+            f"Status: {graph_result.status.value}, "
+            f"Failed nodes: {graph_result.failed_nodes}, "
+            f"Interrupted nodes: {graph_result.interrupted_nodes}"
         )
 
-        specialist_draft = str(agent(request))
+    if not graph_result.execution_order:
+        raise RuntimeError("Returns graph did not execute any nodes")
 
-    # Step 1: Returns Specialist creates the draft.
-    # Step 2: Policy Checker verifies and corrects the draft.
+    final_node = graph_result.execution_order[-1]
 
+    if final_node.result is None:
+        raise RuntimeError(
+            f"Returns graph node '{final_node.node_id}' has no result"
+        )
+
+    specialist_draft = str(final_node.result.result)
+
+    print("\n[Returns] Specialist Draft:")
+    print(specialist_draft)
+    # Verify the specialist's draft against the official policy.
     print("\n[Policy Checker] Reviewing specialist draft...")
 
     review = run_policy_checker(
         request=request,
-        specialist_draft=str(result)
+        specialist_draft=specialist_draft,
+        eligibility_result=(
+            json.dumps(eligibility_result, ensure_ascii=False)
+            if eligibility_result is not None
+            else None
+        )
     )
 
     print(f"[Policy Checker] Status: {review.status}")
     print(f"[Policy Checker] Issues: {review.issues}")
-
     print("[Policy Checker] Review completed.")
 
     return review.corrected_response
+

@@ -85,7 +85,8 @@ def orders_specialist(request: str) -> str:
         agent = Agent(
             model=model,
             tools=orders_tools,
-            system_prompt=ORDERS_SYSTEM_PROMPT
+            system_prompt=ORDERS_SYSTEM_PROMPT,
+            callback_handler=None
         )
 
         result = agent(request)

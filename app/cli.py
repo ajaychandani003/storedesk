@@ -1,15 +1,37 @@
 
-from app.triage import classify_ticket
-from app.agent import run_agent
+import argparse
+
+from app.agents.router import create_router, run_router
 
 
 def main():
+    parser = argparse.ArgumentParser(
+        description="StoreDesk Customer Support Assistant"
+    )
+
+    parser.add_argument(
+        "--session",
+        type=str,
+        default=None,
+        help="Session ID to resume an existing conversation"
+    )
+
+    args = parser.parse_args()
+
+    session_id = args.session
+
     print("=" * 55)
     print("       StoreDesk - Customer Support Assistant")
     print("       Powered by Strands Agents + Amazon Nova Pro")
     print("=" * 55)
 
+    if session_id:
+        print(f"\nSession ID: {session_id}")
+        print("Conversation persistence enabled.")
+
     print("\nType 'exit' or 'quit' to stop.\n")
+
+    router = create_router(session_id=session_id)
 
     while True:
         try:
@@ -22,16 +44,12 @@ def main():
                 print("Goodbye!")
                 break
 
-            # Step 1: Classify the customer message
-            triage = classify_ticket(user_message)
+            response = run_router(
+                user_message=user_message,
+                session_id=session_id,
+                router=router,
+            )
 
-            print("\n[Ticket Classification]")
-            print(triage)
-
-            # Step 2: Pass the message and classification to Strands
-            response = run_agent(user_message, triage)
-
-            # Step 3: Display the final response
             print("\n[StoreDesk Assistant]")
             print(response)
             print("\n" + "-" * 55 + "\n")
