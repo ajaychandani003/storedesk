@@ -2,8 +2,8 @@ import re
 from pathlib import Path
 from typing import Callable, Literal
 from pydantic import BaseModel, Field
-
-from strands import Agent, tool
+from app.flows.refund_tools import calculate_order_refund
+from strands import Agent, AgentSkills, tool
 from strands.models import BedrockModel
 from strands.multiagent import GraphBuilder
 from strands.multiagent.graph import GraphState
@@ -57,6 +57,20 @@ def customer_reported_damage(request: str) -> bool:
         re.search(rf"\b{re.escape(keyword)}\b", text)
         for keyword in DAMAGE_KEYWORDS
     )
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+def create_skills_plugin(*skill_names: str) -> AgentSkills:
+    return AgentSkills(
+        skills=[
+            PROJECT_ROOT / "skills" / skill_name
+            for skill_name in skill_names
+        ],
+        strict=True,
+    )
+
 
 
 @tool
@@ -156,7 +170,16 @@ def create_return_label_agent(
     factory = model_factory or create_model
     return Agent(
         model=factory(),
-        tools=[create_mock_return_label],
+        tools=[
+            create_mock_return_label,
+            calculate_order_refund,
+        ],
+        plugins=[
+            create_skills_plugin(
+                "refund-calc",
+                "brand-voice",
+            )
+        ],
         callback_handler=None,
         system_prompt=f"""
 You are the StoreDesk return label assistant.
@@ -186,6 +209,20 @@ Your responsibilities:
 5. Clarify that preliminary eligibility and the mock return label are subject
    to inspection upon receipt and do not guarantee final refund approval.
 
+REFUND CALCULATION RULES:
+
+- Whenever a customer asks for a refund amount, use
+  calculate_order_refund.
+- Never estimate or calculate refund amounts manually.
+- For a full return, call the tool with returned_item_name="ALL".
+- For a partial return, provide the exact product name and returned quantity.
+- Use the exact refund_total returned by the calculator.
+- Explain the returned item subtotal, discount share, return fee,
+  and shipping refund when relevant.
+- Disclose any missing discount or shipping data mentioned in data_notes.
+- Never claim that a calculated refund has been processed or approved.
+- Do not treat an unconfirmed customer-reported defect as a confirmed fault.
+
 Important:
 - Always call create_mock_return_label and include its exact label_url.
 - Do not invent a different URL.
@@ -204,6 +241,9 @@ def create_policy_agent(
     factory = model_factory or create_model
     return Agent(
         model=factory(),
+        plugins=[
+            create_skills_plugin("brand-voice")
+        ],
         callback_handler=None,
         system_prompt=f"""
 You are the StoreDesk returns policy assistant.
@@ -248,6 +288,9 @@ def create_escalation_agent(
     factory = model_factory or create_model
     return Agent(
         model=factory(),
+        plugins=[
+            create_skills_plugin("brand-voice")
+        ],
         callback_handler=None,
         system_prompt=f"""
 You are the StoreDesk human-support escalation assistant.

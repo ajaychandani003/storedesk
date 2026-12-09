@@ -1,5 +1,6 @@
 
-from strands import Agent, tool
+from pathlib import Path
+from strands import Agent, AgentSkills, tool
 from strands.models import BedrockModel
 from strands.tools.mcp import MCPClient
 from strands_tools import calculator
@@ -79,6 +80,15 @@ def product_specialist(request: str) -> str:
             model=model,
             tools=product_tools,
             system_prompt=PRODUCT_SYSTEM_PROMPT,
+            plugins=[
+                AgentSkills(
+                    skills=str(
+                        Path(__file__).resolve().parents[2]
+                        / "skills"
+                        / "brand-voice"
+                    )
+                )
+            ],
             callback_handler=None
         )
 
