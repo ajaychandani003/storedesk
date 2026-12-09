@@ -9,6 +9,7 @@ from app.flows.returns_graph import (
     create_model,
     run_returns_graph,
 )
+from app.observability import StoreDeskObservabilityHook
 
 
 
@@ -40,18 +41,24 @@ REVIEW RULES
 5. Check the inspection and refund timelines.
 
 6. Check the seven-day reporting requirement for damaged
-   or incorrect products.
+   or incorrect products: when a customer reports a damaged, defective,
+   or incorrect item, the response MUST state that it should be reported
+   within 7 days of delivery (if missing, set status to FAIL and add it
+   in corrected_response), and MUST NOT claim an unreviewed report is
+   already a "confirmed StoreDesk fulfillment error".
 
 7. Check that customers are not instructed to ship products
    before receiving return authorization and instructions.
    Note: When VERIFIED ELIGIBILITY RESULT has status "ELIGIBLE",
    providing a mock return label URL from the returns workflow
    (e.g., https://storedesk.example.com/mock-labels/...) is expected
-   and compliant, provided final refund approval is still stated as
-   subject to inspection.
+   and compliant, provided the draft states it passed preliminary
+   eligibility (not "approved" or "preliminarily approved") and that
+   final return/refund approval is still subject to inspection.
 
-8. Check that the response does not promise an unapproved
-   refund, replacement, exchange, or other action.
+8. Check that the response does not promise an unapproved or
+   preliminarily approved refund, return, replacement, exchange,
+   or other action.
 
 9. Do not invent policy details.
 
@@ -111,9 +118,11 @@ def run_policy_checker(
 ) -> PolicyCheckResult:
 
     checker = Agent(
+        name="policy_checker",
         model=create_model(),
         tools=[],
         system_prompt=POLICY_CHECKER_SYSTEM_PROMPT,
+        hooks=[StoreDeskObservabilityHook()],
         callback_handler=None
     )
 

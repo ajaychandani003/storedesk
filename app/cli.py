@@ -1,6 +1,6 @@
 
 import argparse
-
+from app.observability import configure_observability
 from app.agents.router import create_router, run_router
 
 
@@ -17,6 +17,7 @@ def main():
     )
 
     args = parser.parse_args()
+    configure_observability()
 
     session_id = args.session
 

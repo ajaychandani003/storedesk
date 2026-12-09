@@ -10,6 +10,7 @@ from strands.multiagent.graph import GraphState
 from strands.tools.mcp import MCPClient
 
 from app.agent_mcp import AWS_REGION, MODEL_ID, MCP_ENDPOINT
+from app.observability import StoreDeskObservabilityHook
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 RETURNS_POLICY_PATH = PROJECT_ROOT / "docs" / "returns-policy.md"
@@ -107,9 +108,11 @@ def create_eligibility_agent(
     factory = model_factory or create_model
 
     return Agent(
+        name="check_eligibility",
         model=factory(),
         tools=eligibility_tools,
         structured_output_model=EligibilityResult,
+        hooks=[StoreDeskObservabilityHook()],
         callback_handler=None,
         system_prompt="""
 You are the StoreDesk return eligibility checker.
@@ -169,6 +172,7 @@ def create_return_label_agent(
 ):
     factory = model_factory or create_model
     return Agent(
+        name="create_return_label",
         model=factory(),
         tools=[
             create_mock_return_label,
@@ -180,6 +184,7 @@ def create_return_label_agent(
                 "brand-voice",
             )
         ],
+        hooks=[StoreDeskObservabilityHook()],
         callback_handler=None,
         system_prompt=f"""
 You are the StoreDesk return label assistant.
@@ -207,7 +212,8 @@ Your responsibilities:
    - Refund inspection takes 3-5 business days after receipt, and payment
      providers may take 5-10 business days to display the refund.
 5. Clarify that preliminary eligibility and the mock return label are subject
-   to inspection upon receipt and do not guarantee final refund approval.
+   to inspection upon receipt and do not guarantee final return or refund approval.
+   Never describe preliminary eligibility as "approved" or "preliminarily approved".
 
 REFUND CALCULATION RULES:
 
@@ -240,10 +246,12 @@ def create_policy_agent(
 ):
     factory = model_factory or create_model
     return Agent(
+        name="explain_policy",
         model=factory(),
         plugins=[
             create_skills_plugin("brand-voice")
         ],
+        hooks=[StoreDeskObservabilityHook()],
         callback_handler=None,
         system_prompt=f"""
 You are the StoreDesk returns policy assistant.
@@ -287,10 +295,12 @@ def create_escalation_agent(
 ):
     factory = model_factory or create_model
     return Agent(
+        name="escalate_to_human",
         model=factory(),
         plugins=[
             create_skills_plugin("brand-voice")
         ],
+        hooks=[StoreDeskObservabilityHook()],
         callback_handler=None,
         system_prompt=f"""
 You are the StoreDesk human-support escalation assistant.
@@ -307,12 +317,13 @@ Official StoreDesk Returns Policy (Damaged / Incorrect Products):
 Your responsibilities:
 1. Acknowledge the customer's problem empathetically.
 2. Explain that human support review is required.
-3. Mention that customers should contact support within 7 days of delivery
-   for damaged or incorrect items, and that the $5 return fee is waived for
-   confirmed StoreDesk fulfillment errors or defective products.
-4. Ask only for the missing information not already provided in the request:
-   - Order number
-   - Description of the problem
+3. You MUST explicitly include both of these policy facts in your reply:
+   - Damaged or incorrect items must be reported within 7 days of delivery.
+   - The $5 return fee is waived if confirmed to be a StoreDesk fulfillment
+     error or defective product (never state it is already confirmed).
+4. Ask ONLY for missing information not already provided in the request:
+   - Order number (omit if already provided)
+   - Description of the problem (omit if already provided)
    - Clear photos of the item
    - Packaging photos, if damaged
 
@@ -320,7 +331,8 @@ Important:
 - Do not reject the claim based on the standard change-of-mind
   return window.
 - Do not promise a refund or replacement.
-- Do not ask for information the customer has already provided.
+- Do not claim the fulfillment error or defect is already confirmed.
+- Do not list or re-ask for information the customer has already provided.
 """,
     )
 

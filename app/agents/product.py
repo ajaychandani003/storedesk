@@ -6,6 +6,7 @@ from strands.tools.mcp import MCPClient
 from strands_tools import calculator
 
 from app.agent_mcp import AWS_REGION, MODEL_ID, MCP_ENDPOINT
+from app.observability import StoreDeskObservabilityHook
 
 
 PRODUCT_SYSTEM_PROMPT = """
@@ -29,16 +30,21 @@ Rules:
 8. Do not answer general store policy questions.
 9. If a request is outside your responsibility, explain that
    it should be handled by the appropriate StoreDesk specialist.
-10. For category-only searches, pass the category parameter
-    directly to search_products. Do not rely on matching the
-    category name as a product keyword.
-11. For product-name or keyword searches, use the query parameter.
-12. When both a keyword and category are provided, use both
-    parameters.
-- For category-only searches, pass the category argument directly to search_products.
-- For product-name or keyword searches, pass the query argument.
-- If both a keyword and category are provided, pass both arguments.
-- Do not assume a category exists; rely on the tool results.
+10. Valid StoreDesk catalogue categories are ONLY:
+    Electronics, Accessories, Furniture, Lifestyle, Fashion,
+    Home Appliances, Fitness.
+11. Pass the category parameter ONLY when the customer asks for one
+    of those category names (e.g. category="Electronics").
+12. For specific product names or item types (e.g. "Bluetooth Headphones",
+    "Wireless Mouse", "Standing Desk", "Travel Backpack"), ALWAYS pass
+    query=... and leave category unset.
+13. If a search_products call with category returns empty results,
+    immediately retry using query=... instead.
+14. Do not assume a category exists; rely on the tool results.
+15. When calculating a percentage discount on multiple items, apply
+    the discount to the full subtotal — e.g. `(quantity * unit_price) * (1 - discount_rate)` —
+    unless the customer explicitly states the discount applies to only one unit.
+    Use a single clear calculator expression when possible.
 
 Respond in clear, concise, customer-friendly language.
 """
@@ -77,6 +83,7 @@ def product_specialist(request: str) -> str:
         product_tools.append(calculator.calculator)
 
         agent = Agent(
+            name="product_specialist",
             model=model,
             tools=product_tools,
             system_prompt=PRODUCT_SYSTEM_PROMPT,
@@ -89,6 +96,7 @@ def product_specialist(request: str) -> str:
                     )
                 )
             ],
+            hooks=[StoreDeskObservabilityHook()],
             callback_handler=None
         )
 

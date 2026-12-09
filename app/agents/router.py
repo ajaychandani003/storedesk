@@ -6,6 +6,12 @@ from strands.session import FileSessionManager
 from app.agents.orders import orders_specialist
 from app.agents.returns import returns_specialist
 from app.agents.product import product_specialist
+from app.observability import (
+    StoreDeskObservabilityHook,
+    configure_observability,
+    get_current_trace,
+    trace_run,
+)
 
 
 ROUTER_MODEL_ID = "apac.amazon.nova-pro-v1:0"
@@ -48,11 +54,12 @@ ROUTING RULES
 
 3. Call all relevant specialists for multi-intent requests.
 
-4. Combine related questions belonging to the same
-   specialist into one request.
+4. Combine all related questions belonging to the same
+   specialist into ONE single call (for example, product comparisons
+   and price/discount calculations must go in one `product_specialist`
+   call, never two).
 
-5. Call each specialist only once per customer request,
-   unless additional information is genuinely required.
+5. Call each specialist at most once per customer request.
 
 6. Never ignore any part of a multi-intent request.
 
@@ -68,8 +75,9 @@ RESPONSE RULES
 
 10. Never invent information or contradict specialist results.
 
-11. Never claim an action was completed unless a specialist
-    confirms it.
+11. Never claim an action or return/refund was approved or
+    preliminarily approved; state "passed the preliminary eligibility
+    check" when confirmed by returns_specialist.
 
 12. Never invent delivery estimates, refund approvals,
     order updates, or completed actions.
@@ -125,8 +133,10 @@ CUSTOMER-FACING OUTPUT
 OUT-OF-SCOPE REQUESTS
 
 21. If a request is outside all available specialist
-    responsibilities, politely explain that StoreDesk
-    cannot currently assist with it.
+    responsibilities (such as programming or non-StoreDesk topics),
+    politely explain that you are the StoreDesk customer support
+    assistant and can only help with StoreDesk orders, returns, and
+    products.
 
 """
 
@@ -136,6 +146,8 @@ def create_router(
     session_id: str | None = None,
     storage_dir: str | Path | None = None,
 ):
+    configure_observability()
+
     model = BedrockModel(
         model_id=ROUTER_MODEL_ID,
         region_name=AWS_REGION
@@ -152,6 +164,7 @@ def create_router(
         )
 
     router = Agent(
+        name="router",
         model=model,
         tools=[
             orders_specialist,
@@ -160,6 +173,7 @@ def create_router(
         ],
         system_prompt=ROUTER_SYSTEM_PROMPT,
         session_manager=session_manager,
+        hooks=[StoreDeskObservabilityHook()],
         callback_handler=None
     )
 
@@ -173,36 +187,56 @@ def run_router(
     router: Agent | None = None,
     storage_dir: str | Path | None = None,
 ):
+    configure_observability()
     if router is None:
         print("\n[1] Creating Router...")
         router = create_router(session_id=session_id, storage_dir=storage_dir)
 
     print("[2] Sending request to Router...")
-    result = router(user_message)
+    def _invoke(target_router: Agent, prompt_text: str) -> str:
+        if get_current_trace() is None:
+            with trace_run() as trace:
+                res = target_router(prompt_text)
+            print(
+                f"[Trace] Agents={trace.agents_used} | Tools={trace.tools_used} "
+                f"| ModelCalls={trace.model_calls} | Tokens={trace.total_tokens}"
+            )
+        else:
+            res = target_router(prompt_text)
+
+        if hasattr(res, "message"):
+            content = res.message.get("content", [])
+            text = "\n".join(
+                block["text"]
+                for block in content
+                if isinstance(block, dict) and "text" in block
+            )
+            text = re.sub(
+                r"<thinking>.*?</thinking>",
+                "",
+                text,
+                flags=re.IGNORECASE | re.DOTALL,
+            ).strip()
+            return text
+        return ""
+
+    final_text = _invoke(router, user_message)
+
+    # Guard against transient Bedrock output content-filter false positives on stateless runs.
+    if (
+        session_id is None
+        and "blocked by our content filters" in final_text.lower()
+    ):
+        print("[Router] Content filter triggered; asking router to rephrase cleanly...")
+        final_text = _invoke(
+            router,
+            "Your previous reply was interrupted by an output filter. "
+            "Please provide the complete, concise customer-facing answer "
+            "using only the specialist results already retrieved above.",
+        )
 
     print("[3] Router execution completed.")
-
-    # Extract the final assistant response
-    if hasattr(result, "message"):
-        message = result.message
-        content = message.get("content", [])
-
-
-        final_text = "\n".join(
-            block["text"]
-            for block in content
-            if isinstance(block, dict) and "text" in block
-        )
-
-        # Remove internal thinking blocks from displayed output.
-        final_text = re.sub(
-            r"<thinking>.*?</thinking>",
-            "",
-            final_text,
-            flags=re.IGNORECASE | re.DOTALL
-        )
-
-        return final_text.strip()
+    return final_text
 
 
 

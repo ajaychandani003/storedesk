@@ -1,176 +1,156 @@
-# StoreDesk – Architecture Design
+# StoreDesk – Architecture Design (v0.2)
 
 ## 1. Overview
 
-StoreDesk is an AI-powered customer support assistant for an ecommerce store. It uses Amazon Bedrock, Strands Agents, and MCP tools to answer customer questions using store data and business policies.
+StoreDesk is an AI-powered customer support assistant for an ecommerce store (*Acme Outdoor*). It uses **Amazon Bedrock**, **Strands Agents**, **Strands Graph**, **AgentSkills**, and **MCP tools** to answer customer questions using store data and business policies.
 
-The target architecture uses a **router-based multi-agent design**. A central router identifies the request type and directs it to the appropriate specialist agent. Each specialist uses only the tools and knowledge required for its responsibility.
+The v0.2 architecture implements a **router-based multi-agent design**. A central `router` agent identifies single- and multi-intent requests and delegates each intent to the appropriate specialist agent. Each specialist accesses only the tools, skills, and documents required for its responsibility.
 
 The design prioritizes:
 - Accurate and predictable responses.
 - Clear separation of responsibilities.
-- Reuse of existing MCP tools.
-- Controlled tool access.
-- Maintainability and extensibility.
-- Lower latency and cost for simple requests.
+- Deterministic branching for return workflows via Strands Graph.
+- Reuse of existing Store-MCP tools with strict boundary validation.
+- Controlled tool access and policy reflection on high-risk actions.
+- End-to-end observability (Strands `DEBUG` logs, OpenTelemetry traces, model calls, and token usage).
+- Persistent multi-turn sessions via `FileSessionManager`.
+
+---
 
 ## 2. Request Types and Pattern Selection
 
-### 2.1 Order Status – Workflow
+### 2.1 Order Status & History – Specialist Agent (`orders_specialist`)
 
-**Selected pattern: Workflow**
+**Selected pattern: Focused Tool-Calling Specialist**
 
-Order status requests follow a predictable sequence: identify the order, retrieve its details, and communicate the current status to the customer. A deterministic workflow is suitable because the steps are known in advance and do not require complex autonomous reasoning.
-
-**Tools:**
-- `get_order`
-- `list_customer_orders`
-
-### 2.2 Returns and Refunds – Workflow
-
-**Selected pattern: Workflow**
-
-Return requests require checking order details, delivery information, and return eligibility against store policies. A controlled workflow helps ensure that eligibility is checked before communicating the next steps, while avoiding unauthorized refunds or cancellations.
+Order status, item breakdown, delivery-date, and order-history inquiries follow a direct lookup pattern. `orders_specialist` (`app/agents/orders.py`) is restricted to read-only order MCP tools and instructed not to expose unnecessary customer PII.
 
 **Tools:**
-- `get_order`
-- `check_return_eligibility`
+- `get_order` (MCP)
+- `list_customer_orders` (MCP)
 
-**Reflection:** Apply a reviewer step before sending responses involving return decisions or refund commitments. The reviewer checks that the response follows the return policy and does not promise an unauthorized action.
+### 2.2 Returns, Refunds & Damaged Items – Strands Graph + Reflection (`returns_specialist`)
 
-### 2.3 Product Questions – Single Agent
+**Selected pattern: Conditional Strands Graph + Policy Checker Reflection**
 
-**Selected pattern: Single Agent**
+Return requests carry business and financial risk. Instead of free-form reasoning, `returns_specialist` (`app/agents/returns.py`) always executes a deterministic **Strands Graph** (`app/flows/returns_graph.py`) followed by a `policy_checker` reflection pass:
 
-Product questions can be handled by one focused agent that understands the customer's request and searches the product catalogue when necessary. This is sufficient for product discovery, pricing, and basic product information without introducing additional agents and orchestration overhead.
+1. **`check_eligibility`**: Uses structured output (`EligibilityResult`: `ELIGIBLE | NOT_ELIGIBLE | DAMAGED`) and handles negations (e.g., `"not damaged"`). Calls `check_return_eligibility` (MCP) when an order ID is supplied without affirmative damage.
+2. **Conditional Edges from `check_eligibility`**:
+   - **`ELIGIBLE` -> `create_return_label`**: Generates a mock return label URL (`create_mock_return_label`) and, when refund amounts are requested, invokes `calculate_order_refund` (`skills/refund-calc/calc.py`).
+   - **`NOT_ELIGIBLE` -> `explain_policy`**: Explains the tool's ineligibility reason, answers general policy questions from `docs/returns-policy.md`, or asks for a missing order number.
+   - **`DAMAGED` -> `escalate_to_human`**: Escalates damaged, defective, or wrong-item claims for human support review, states the 7-day reporting window and conditional $5 fee waiver, and requests photos without re-asking for already-provided details.
+3. **Reflection (`policy_checker`)**: Reviews every graph draft against `docs/returns-policy.md` and the verified `EligibilityResult` before returning it to the router.
 
-**Tools:**
-- `search_products`
-- `calculator` when a calculation is required.
+**Tools & Skills:**
+- `check_return_eligibility` (MCP)
+- `create_mock_return_label` (Local tool)
+- `calculate_order_refund` (Local tool backed by `skills/refund-calc/calc.py`)
+- `refund-calc` & `brand-voice` (`AgentSkills`)
 
-### 2.4 Complaints – Orchestrator
+### 2.3 Product Questions – Specialist Agent (`product_specialist`)
 
-**Selected pattern: Orchestrator**
+**Selected pattern: Focused Tool-Calling Specialist**
 
-Complaints can involve multiple responsibilities, such as retrieving order details, checking return eligibility, and understanding store policies. An orchestrator coordinates the relevant capabilities and combines their results into one helpful response.
+Product discovery, category filtering, price comparisons, and discount arithmetic are handled by `product_specialist` (`app/agents/product.py`) using `search_products` (with category vs. keyword rules), `calculator`, and the `brand-voice` skill.
 
-**Tools:**
-- `get_order`
-- `check_return_eligibility`
-- `list_customer_orders` when customer order history is relevant.
+**Tools & Skills:**
+- `search_products` (MCP)
+- `calculator` (Strands community tool)
+- `brand-voice` (`AgentSkills`)
 
-**Reflection:** Apply an evaluator–optimizer step before sending the final response. It checks empathy, factual accuracy, policy compliance, and whether the response addresses the customer's actual complaint.
+### 2.4 Multi-Intent, Complaints, Out-of-Scope & Security – Central Router (`router`)
 
-### 2.5 Staff Questions – Single Agent
+**Selected pattern: Router / Orchestrator with Session Persistence**
 
-**Selected pattern: Single Agent**
+`router` (`app/agents/router.py`) handles:
+- **Multi-intent requests**: Calls multiple specialists once per intent and combines their outputs into clearly organized sections.
+- **General complaints & out-of-scope / security requests**: Responds empathetically or refuses unauthorized database/off-topic requests directly without unnecessary specialist or MCP calls.
+- **Session resumption**: Uses `FileSessionManager` (`sessions/session_<id>/`) so CLI sessions (`app/cli.py --session <id>`) persist across quits and restarts, passing earlier-turn context into follow-up specialist calls.
 
-Staff questions can initially be handled by a dedicated internal knowledge agent that answers questions using approved company documentation and operational policies. A single agent is sufficient for knowledge lookup and explanation; it should only access internal resources that the employee is authorized to use.
+---
 
-**Proposed future capabilities:**
-- Internal knowledge-base search.
-- Staff documentation and SOP retrieval.
-- Role-based access control.
-
-These capabilities require additional internal knowledge resources and tools; they are not part of the current StoreDesk MCP implementation.
-
-## 3. Target Architecture
-
-The target design separates request classification, specialist responsibilities, tool access, and response validation.
+## 3. Implemented Architecture (v0.2)
 
 ```mermaid
 flowchart TD
-    U["Customer / Staff Request"] --> R["Request Router"]
+    U["Customer Input<br/><code>app/cli.py --session</code>"] --> R["Router Agent<br/><code>app/agents/router.py</code>"]
+    SM[("FileSessionManager<br/><code>sessions/</code>")] <--> R
+    OBS["Observability Layer<br/><code>app/observability.py</code><br/>(Strands DEBUG + OpenTelemetry + Hook)"] -.->|"Traces & Metrics"| R
 
-    R -->|"Order status"| O["Order Status Specialist"]
-    R -->|"Returns / Refunds"| RET["Returns Specialist"]
-    R -->|"Product questions"| P["Product Specialist"]
-    R -->|"Complaints"| C["Complaint Orchestrator"]
-    R -->|"Staff questions"| S["Staff Knowledge Agent"]
+    R -->|"Order status / history"| O["orders_specialist<br/><code>app/agents/orders.py</code>"]
+    R -->|"Returns / refunds / damage"| RET["returns_specialist<br/><code>app/agents/returns.py</code>"]
+    R -->|"Catalogue / pricing / math"| P["product_specialist<br/><code>app/agents/product.py</code>"]
+    R -->|"Out-of-scope / prompt injection / empathy"| OUT["Final Customer Response"]
 
-    O --> OT["Order MCP Tools"]
-    RET --> RT["Order + Return MCP Tools"]
-    P --> PT["Product Search + Calculator"]
-    C --> CT["Order + Return + Policy Tools"]
-    S --> ST["Internal Knowledge Base"]
+    subgraph RG ["Strands Returns Graph (app/flows/returns_graph.py)"]
+        CE["check_eligibility<br/>(Structured EligibilityResult)"]
+        CRL["create_return_label<br/>(mock label URL + refund-calc)"]
+        EP["explain_policy<br/>(docs/returns-policy.md)"]
+        EH["escalate_to_human<br/>(7-day window + photo checklist)"]
 
-    OT --> D[("Store Database")]
+        CE -->|"ELIGIBLE"| CRL
+        CE -->|"NOT_ELIGIBLE"| EP
+        CE -->|"DAMAGED"| EH
+    end
+
+    RET --> CE
+    CRL --> PC["policy_checker<br/>(Reflection Gate)"]
+    EP --> PC
+    EH --> PC
+    PC --> R
+
+    O --> OT["MCP: get_order, list_customer_orders"]
+    CE --> RT["MCP: check_return_eligibility"]
+    P --> PT["MCP: search_products + calculator"]
+    CRL --> LT["Local: create_mock_return_label,<br/>calculate_order_refund"]
+
+    OT --> D[("SQLite Database<br/><code>data/store.db</code>")]
     RT --> D
     PT --> D
-    CT --> D
-    ST --> KB[("Internal Documents")]
+    LT --> D
 
-    RET --> RR["Reflection / Policy Reviewer"]
-    C --> CR["Reflection / Response Reviewer"]
-
-    RR --> OUT["Final Response"]
-    CR --> OUT
-    O --> OUT
-    P --> OUT
-    S --> OUT
+    O --> R
+    P --> R
+    R --> OUT
 ```
 
 ### Architecture Components
 
-**1. Request Router**
+1. **CLI & Session Layer (`app/cli.py`, `FileSessionManager`)**: Interactive terminal interface accepting `--session <id>` to persist and resume multi-turn conversations on disk.
+2. **Router Agent (`app/agents/router.py`)**: Central Amazon Nova Pro orchestrator (`apac.amazon.nova-pro-v1:0`) with single-call specialist batching, `<thinking>` tag stripping, and stateless content-filter recovery.
+3. **Specialist Agents (`app/agents/`)**: Focused Strands `Agent`s with least-privilege tool allowlists and `AgentSkills` (`refund-calc`, `brand-voice`).
+4. **Returns Graph (`app/flows/returns_graph.py`)**: Four-node Strands `GraphBuilder` workflow (`check_eligibility`, `create_return_label`, `explain_policy`, `escalate_to_human`) driven by structured Pydantic state.
+5. **Policy Checker Reflection (`app/agents/returns.py`)**: Reviews every returns-graph output against `docs/returns-policy.md` and the verified eligibility JSON before releasing the response.
+6. **Observability (`app/observability.py`)**: Configures Strands `DEBUG` logging, OpenTelemetry console span export (`StrandsTelemetry`), and `StoreDeskObservabilityHook` to record agents, tools, model calls, and token counts (`reports/v0.2.md`).
+7. **MCP Tool Layer (`store_mcp/`)**: FastMCP Streamable-HTTP server (`127.0.0.1:8000/mcp`) enforcing regex and type validation in front of `data/store.db`.
 
-Identifies the intent of the incoming request and routes it to the appropriate specialist. It should avoid unnecessary tool calls and should ask for clarification when the request cannot be classified confidently.
-
-**2. Specialist Agents**
-
-Each specialist has a focused system prompt, defined responsibilities, and access to the tools required for its task.
-
-**3. MCP Tool Layer**
-
-Provides a standardized interface between agents and business capabilities. Existing MCP tools retrieve order information, list customer orders, search products, and check return eligibility.
-
-**4. Data Layer**
-
-The StoreDesk database provides product, customer, order, and related business information. Internal documents will support the future staff knowledge agent.
-
-**5. Reflection Layer**
-
-A separate evaluator reviews selected high-impact responses before they are sent. It checks policy compliance, accuracy, completeness, and tone. Reflection is applied selectively rather than to every request to control latency and model costs.
+---
 
 ## 4. Reflection Strategy
 
-Reflection should be used where incorrect responses could create customer dissatisfaction or business risk.
+Reflection (`policy_checker`) is applied selectively to returns and refund flows where policy mistakes create financial or customer-trust risk:
 
 | Request Type | Reflection | Reason |
 |---|---|---|
-| Order status | Not required by default | Data comes directly from the order tool |
-| Returns and refunds | Yes | Verify return policy and avoid unauthorized promises |
-| Product questions | Not required by default | Catalogue results provide the source information |
-| Complaints | Yes | Check empathy, accuracy, and policy compliance |
-| Staff questions | Not required by default | Answers should be grounded in approved internal documentation |
+| Order status | Not required | Facts come directly from `get_order` / `list_customer_orders` |
+| Returns, refunds & damage | **Yes (`policy_checker`)** | Verifies 30-day window, final-sale rules, $5 fee waiver, 7-day damage rule, and prevents unauthorized approval claims |
+| Product questions | Not required | Grounded in `search_products` and deterministic `calculator` |
+| Out-of-scope / security | Handled by router guardrails | Refused directly without calling database tools |
 
-The reviewer should not invent missing information or override the source tool results. If important information is unavailable, the agent should communicate that limitation.
+---
 
 ## 5. Rejected Alternative
 
 ### One General-Purpose Agent for Every Request
 
-A single general-purpose agent with access to every tool was considered but rejected as the target architecture.
+A single general-purpose agent with access to every tool was evaluated in v0.1 and replaced by the v0.2 multi-agent design.
 
-Although this design is simpler initially, it can become difficult to manage as the number of tools and request types increases. The agent may select irrelevant tools, mix unrelated responsibilities, or require a large and complicated system prompt.
+Although a single agent uses fewer hops on trivial queries, mixing order lookup, return eligibility, refund math, product search, and policy enforcement in one prompt increases tool-selection errors and makes policy compliance harder to enforce. Separating routing, deterministic graph branching (`returns_graph.py`), and `policy_checker` reflection gives predictable routing (verified at **25/25 PASS** in `reports/v0.2.md`) while keeping simple order/product queries fast (`1–4` model calls).
 
-A multi-agent design introduces some additional orchestration cost, but provides clearer responsibilities, more controlled tool access, and better maintainability.
+---
 
-A fully autonomous orchestrator for every request was also avoided because simple order-status and product questions do not need complex multi-agent reasoning. It would add unnecessary latency, model usage, and unpredictability.
+## 6. Future Roadmap
 
-## 6. Implementation Roadmap
-
-The architecture can be introduced incrementally:
-
-1. Keep the existing StoreDesk MCP server and tools.
-2. Implement request classification and routing.
-3. Introduce focused order-status, returns, and product specialists.
-4. Add complaint orchestration and response reflection.
-5. Build the internal knowledge base and staff specialist.
-6. Add evaluation tests for routing accuracy, tool selection, policy compliance, and final response quality.
-
-## 7. Conclusion
-
-StoreDesk will use a router-based architecture with focused specialist agents and deterministic workflows for predictable business operations.
-
-Reflection will be reserved for higher-risk responses, particularly returns, refunds, and complaints. This balances reliability and maintainability against latency, complexity, and model costs.
+- **Staff Knowledge Agent**: Internal knowledge-base retrieval with role-based access control for store staff SOPs (not part of the current customer-facing MCP server).
+- **Shipping Policy Tool / Specialist**: Expose `docs/shipping-policy.md` as an explicit specialist or resource-backed tool for shipping cost and transit inquiries.

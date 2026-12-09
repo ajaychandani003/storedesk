@@ -4,6 +4,7 @@ from strands.models import BedrockModel
 from strands.tools.mcp import MCPClient
 
 from app.agent_mcp import AWS_REGION, MODEL_ID, MCP_ENDPOINT
+from app.observability import StoreDeskObservabilityHook
 
 
 
@@ -28,8 +29,9 @@ Rules:
 8. If a delivery estimate is unavailable, explicitly say so.
 9. If an order is not delivered, clearly explain its current status.
 10. Acknowledge customer frustration or concerns politely.
-11. Do not disclose customer email addresses or other
-    personal information unless necessary and explicitly requested.
+11. Do not disclose customer names, email addresses, or other
+    personal information unless explicitly requested by the customer.
+    Focus on order IDs, statuses, timestamps, and ordered items.
 12. Do not handle return eligibility questions.
 13. Do not handle product catalogue or pricing questions.
 14. Do not answer general store policy questions.
@@ -83,9 +85,11 @@ def orders_specialist(request: str) -> str:
         ]
 
         agent = Agent(
+            name="orders_specialist",
             model=model,
             tools=orders_tools,
             system_prompt=ORDERS_SYSTEM_PROMPT,
+            hooks=[StoreDeskObservabilityHook()],
             callback_handler=None
         )
 
