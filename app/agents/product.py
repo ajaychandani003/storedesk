@@ -5,7 +5,12 @@ from strands.models import BedrockModel
 from strands.tools.mcp import MCPClient
 from strands_tools import calculator
 
-from app.agent_mcp import AWS_REGION, MODEL_ID, MCP_ENDPOINT
+from app.agent_mcp import (
+    AWS_REGION,
+    FAST_MODEL_ID,
+    MCP_ENDPOINT,
+    create_bedrock_model,
+)
 from app.observability import StoreDeskObservabilityHook
 
 
@@ -64,9 +69,9 @@ def product_specialist(request: str) -> str:
     return eligibility, refunds, or general store policies.
     """
 
-    model = BedrockModel(
-        model_id=MODEL_ID,
-        region_name=AWS_REGION
+    model = create_bedrock_model(
+        model_id=FAST_MODEL_ID,
+        region_name=AWS_REGION,
     )
 
     with MCPClient(url=MCP_ENDPOINT) as mcp_client:

@@ -66,7 +66,7 @@ def _extract_order_id(text: str) -> str | None:
 class FakeSessionFlowModel(Model):
     """Fake Model supporting multi-turn Router + Returns Graph + Policy Checker."""
 
-    def __init__(self):
+    def __init__(self, *args, **kwargs):
         self.config = {"model_id": "fake-model"}
 
     def update_config(self, **model_config: Any) -> None:
@@ -291,7 +291,7 @@ class TestSessionResume(unittest.TestCase):
 
             with (
                 patch.object(router_module, "DEFAULT_SESSIONS_DIR", sessions_dir),
-                patch("app.agents.router.BedrockModel", side_effect=lambda **_: FakeSessionFlowModel()),
+                patch("app.agent_mcp.BedrockModel", side_effect=lambda **_: FakeSessionFlowModel()),
                 patch("app.flows.returns_graph.create_model", side_effect=FakeSessionFlowModel),
                 patch("app.agents.returns.create_model", side_effect=FakeSessionFlowModel),
                 patch("app.flows.returns_graph.MCPClient") as mock_mcp_cls,

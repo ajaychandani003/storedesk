@@ -1,7 +1,11 @@
-
 import argparse
-from app.observability import configure_observability
-from app.agents.router import create_router, run_router
+
+from app.agents.router import (
+    StreamingTextCallbackHandler,
+    create_router,
+    run_router,
+)
+from app.observability import configure_observability, trace_run
 
 
 def main():
@@ -13,17 +17,26 @@ def main():
         "--session",
         type=str,
         default=None,
-        help="Session ID to resume an existing conversation"
+        help="Session ID to resume an existing conversation",
+    )
+
+    parser.add_argument(
+        "--trace",
+        action="store_true",
+        help="Print full OpenTelemetry trace spans and debug logs in the CLI",
     )
 
     args = parser.parse_args()
-    configure_observability()
+    configure_observability(
+        console_traces=args.trace,
+        strands_debug=args.trace,
+    )
 
     session_id = args.session
 
     print("=" * 55)
     print("       StoreDesk - Customer Support Assistant")
-    print("       Powered by Strands Agents + Amazon Nova Pro")
+    print("       Powered by Strands Agents + Amazon Nova")
     print("=" * 55)
 
     if session_id:
@@ -32,7 +45,11 @@ def main():
 
     print("\nType 'exit' or 'quit' to stop.\n")
 
-    router = create_router(session_id=session_id)
+    stream_handler = StreamingTextCallbackHandler(show_tool_status=True)
+    router = create_router(
+        session_id=session_id,
+        callback_handler=stream_handler,
+    )
 
     while True:
         try:
@@ -45,14 +62,24 @@ def main():
                 print("Goodbye!")
                 break
 
-            response = run_router(
-                user_message=user_message,
-                session_id=session_id,
-                router=router,
-            )
-
+            stream_handler.reset()
             print("\n[StoreDesk Assistant]")
-            print(response)
+
+            with trace_run(conversation_id=session_id or "cli") as trace:
+                response = run_router(
+                    user_message=user_message,
+                    session_id=session_id,
+                    router=router,
+                    quiet=True,
+                )
+                stream_handler.flush()
+                if not stream_handler.printed_any and response:
+                    print(response)
+                if stream_handler.ttft_seconds is not None:
+                    trace.ttft_seconds = stream_handler.ttft_seconds
+
+            print(f"\n[Metrics] {trace.metrics.format_summary()}")
+
             print("\n" + "-" * 55 + "\n")
 
         except KeyboardInterrupt:

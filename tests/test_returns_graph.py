@@ -73,7 +73,7 @@ def _is_affirmatively_damaged(text: str) -> bool:
 class FakeReturnsModel(Model):
     """Deterministic in-memory Model exercising real Strands Graph + Agents + Tools."""
 
-    def __init__(self):
+    def __init__(self, *args, **kwargs):
         self.config = {"model_id": "fake-model"}
 
     def update_config(self, **model_config: Any) -> None:

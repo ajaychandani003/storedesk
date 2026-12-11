@@ -13,6 +13,8 @@ from strands.hooks import (
 )
 from strands.telemetry import StrandsTelemetry
 
+from app.metrics import ConversationMetrics
+
 
 _telemetry = None
 logger = logging.getLogger("storedesk.observability")
@@ -20,15 +22,51 @@ logger = logging.getLogger("storedesk.observability")
 
 @dataclass
 class RunTrace:
-    """Per-conversation trace collecting agents, tools, model calls, and tokens."""
+    """Per-conversation trace collecting agents, tools, tokens, TTFT, and USD cost."""
 
     agents_used: list[str] = field(default_factory=list)
     tools_used: list[str] = field(default_factory=list)
-    model_calls: int = 0
-    input_tokens: int = 0
-    output_tokens: int = 0
-    total_tokens: int = 0
-    agent_breakdown: list[dict[str, Any]] = field(default_factory=list)
+    metrics: ConversationMetrics = field(default_factory=ConversationMetrics)
+
+    @property
+    def model_calls(self) -> int:
+        return self.metrics.model_calls
+
+    @property
+    def input_tokens(self) -> int:
+        return self.metrics.input_tokens
+
+    @property
+    def output_tokens(self) -> int:
+        return self.metrics.output_tokens
+
+    @property
+    def cache_read_tokens(self) -> int:
+        return self.metrics.cache_read_tokens
+
+    @property
+    def cache_write_tokens(self) -> int:
+        return self.metrics.cache_write_tokens
+
+    @property
+    def total_tokens(self) -> int:
+        return self.metrics.total_tokens
+
+    @property
+    def cost_usd(self) -> float:
+        return self.metrics.cost_usd
+
+    @property
+    def ttft_seconds(self) -> float | None:
+        return self.metrics.ttft_seconds
+
+    @ttft_seconds.setter
+    def ttft_seconds(self, value: float | None) -> None:
+        self.metrics.ttft_seconds = value
+
+    @property
+    def agent_breakdown(self) -> list[dict[str, Any]]:
+        return [entry.to_dict() for entry in self.metrics.agent_breakdown]
 
 
 _current_trace: ContextVar[RunTrace | None] = ContextVar(
@@ -38,9 +76,9 @@ _current_trace: ContextVar[RunTrace | None] = ContextVar(
 
 
 @contextmanager
-def trace_run():
-    """Capture agent, tool, model-call, and token metrics for one conversation."""
-    trace = RunTrace()
+def trace_run(conversation_id: str = ""):
+    """Capture agent, tool, model-call, token, cache, TTFT, and cost metrics."""
+    trace = RunTrace(metrics=ConversationMetrics(conversation_id=conversation_id))
     token = _current_trace.set(trace)
     try:
         yield trace
@@ -52,21 +90,26 @@ def get_current_trace() -> RunTrace | None:
     return _current_trace.get()
 
 
-def configure_observability(console_traces: bool = True):
+def configure_observability(
+    console_traces: bool = True,
+    strands_debug: bool = True,
+):
     """Initialize Strands logging and local OpenTelemetry tracing once."""
     global _telemetry
+
+    if _telemetry is not None:
+        return _telemetry
 
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
     )
 
-    # Show Strands agent and tool execution logs.
-    logging.getLogger("strands").setLevel(logging.DEBUG)
-    logger.setLevel(logging.INFO)
-
-    if _telemetry is not None:
-        return _telemetry
+    # Show Strands agent and tool execution logs when enabled.
+    logging.getLogger("strands").setLevel(
+        logging.DEBUG if strands_debug else logging.WARNING
+    )
+    logger.setLevel(logging.INFO if strands_debug else logging.WARNING)
 
     _telemetry = StrandsTelemetry()
     if console_traces:
@@ -75,14 +118,31 @@ def configure_observability(console_traces: bool = True):
     logger.info(
         "Strands DEBUG logging and console tracing enabled."
         if console_traces
-        else "Strands DEBUG logging enabled."
+        else "Strands logging configured."
     )
 
     return _telemetry
 
 
+def _extract_model_id(agent: Any) -> str:
+    model = getattr(agent, "model", None)
+    if model is None:
+        return "unknown"
+    get_config = getattr(model, "get_config", None)
+    if callable(get_config):
+        cfg = get_config()
+        if isinstance(cfg, dict) and cfg.get("model_id"):
+            return str(cfg["model_id"])
+        if hasattr(cfg, "model_id"):
+            return str(getattr(cfg, "model_id"))
+    cfg = getattr(model, "config", None)
+    if isinstance(cfg, dict) and cfg.get("model_id"):
+        return str(cfg["model_id"])
+    return "unknown"
+
+
 class StoreDeskObservabilityHook(HookProvider):
-    """Logs which agent and tools run and records model call & token usage."""
+    """Logs which agent and tools run and records model call, cache, and cost metrics."""
 
     def register_hooks(self, registry: HookRegistry, **kwargs: Any) -> None:
         registry.add_callback(BeforeInvocationEvent, self._on_before_invocation)
@@ -112,11 +172,14 @@ class StoreDeskObservabilityHook(HookProvider):
 
     def _on_after_invocation(self, event: AfterInvocationEvent) -> None:
         agent_name = getattr(event.agent, "name", None) or "unknown_agent"
+        model_id = _extract_model_id(event.agent)
         metrics = getattr(event.result, "metrics", None) if event.result else None
 
         calls = 0
         input_tokens = 0
         output_tokens = 0
+        cache_read_tokens = 0
+        cache_write_tokens = 0
         total_tokens = 0
 
         if metrics is not None:
@@ -130,29 +193,45 @@ class StoreDeskObservabilityHook(HookProvider):
 
             input_tokens = int(usage.get("inputTokens", 0) or 0)
             output_tokens = int(usage.get("outputTokens", 0) or 0)
+            cache_read_tokens = int(usage.get("cacheReadInputTokens", 0) or 0)
+            cache_write_tokens = int(usage.get("cacheWriteInputTokens", 0) or 0)
             total_tokens = int(usage.get("totalTokens", 0) or 0)
-
-        logger.info(
-            "[Agent End] %s | model_calls=%d | input_tokens=%d | output_tokens=%d | total_tokens=%d",
-            agent_name,
-            calls,
-            input_tokens,
-            output_tokens,
-            total_tokens,
-        )
 
         trace = _current_trace.get()
         if trace is not None:
-            trace.model_calls += calls
-            trace.input_tokens += input_tokens
-            trace.output_tokens += output_tokens
-            trace.total_tokens += total_tokens
-            trace.agent_breakdown.append(
-                {
-                    "agent": agent_name,
-                    "model_calls": calls,
-                    "input_tokens": input_tokens,
-                    "output_tokens": output_tokens,
-                    "total_tokens": total_tokens,
-                }
+            entry = trace.metrics.record_agent(
+                agent=agent_name,
+                model_id=model_id,
+                model_calls=calls,
+                input_tokens=input_tokens,
+                output_tokens=output_tokens,
+                cache_read_tokens=cache_read_tokens,
+                cache_write_tokens=cache_write_tokens,
+                total_tokens=total_tokens,
             )
+            cost_usd = entry.cost_usd
+        else:
+            temp = ConversationMetrics()
+            entry = temp.record_agent(
+                agent=agent_name,
+                model_id=model_id,
+                model_calls=calls,
+                input_tokens=input_tokens,
+                output_tokens=output_tokens,
+                cache_read_tokens=cache_read_tokens,
+                cache_write_tokens=cache_write_tokens,
+                total_tokens=total_tokens,
+            )
+            cost_usd = entry.cost_usd
+
+        logger.info(
+            "[Agent End] %s | model=%s | calls=%d | in=%d | out=%d | cache_read=%d | cache_write=%d | cost=$%.6f",
+            agent_name,
+            model_id,
+            calls,
+            input_tokens,
+            output_tokens,
+            cache_read_tokens,
+            cache_write_tokens,
+            cost_usd,
+        )

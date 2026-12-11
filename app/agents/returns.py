@@ -4,6 +4,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 from strands import Agent, tool
 
+from app.agent_mcp import PRIMARY_MODEL_ID
 from app.flows.returns_graph import (
     RETURNS_POLICY,
     create_model,
@@ -119,7 +120,7 @@ def run_policy_checker(
 
     checker = Agent(
         name="policy_checker",
-        model=create_model(),
+        model=create_model(PRIMARY_MODEL_ID),
         tools=[],
         system_prompt=POLICY_CHECKER_SYSTEM_PROMPT,
         hooks=[StoreDeskObservabilityHook()],

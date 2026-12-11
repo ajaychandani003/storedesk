@@ -1,4 +1,6 @@
+import argparse
 import json
+import os
 import re
 import socket
 import subprocess
@@ -7,13 +9,14 @@ import time
 from pathlib import Path
 from typing import Any
 
-from app.agents.router import run_router
+from app.agents.router import StreamingTextCallbackHandler, run_router
 from app.observability import configure_observability, trace_run
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 REPORTS_DIR = PROJECT_ROOT / "reports"
 RESULTS_JSON = REPORTS_DIR / "v0.2_results.json"
+COST_REPORT_MD = REPORTS_DIR / "cost.md"
 
 
 TEST_CASES: list[dict[str, Any]] = [
@@ -435,103 +438,281 @@ def evaluate_case(case: dict[str, Any], response: str, trace_dict: dict[str, Any
     return issues
 
 
-def main():
-    configure_observability(console_traces=True)
-    REPORTS_DIR.mkdir(exist_ok=True)
-
-    mcp_proc = start_mcp_server_if_needed()
+def run_suite(enable_caching: bool) -> dict[str, Any]:
+    os.environ["STORE_DESK_PROMPT_CACHING"] = "1" if enable_caching else "0"
     results = []
     total_start = time.time()
 
-    try:
-        for case in TEST_CASES:
-            print(f"\n{'=' * 70}")
-            print(f"Running {case['id']}: {case['name']}")
-            print(f"Prompt: {case['prompt']}")
-            print(f"{'=' * 70}")
+    for case in TEST_CASES:
+        print(f"\n{'=' * 70}")
+        print(
+            f"Running {case['id']} (caching={'ON' if enable_caching else 'OFF'}): "
+            f"{case['name']}"
+        )
+        print(f"Prompt: {case['prompt']}")
+        print(f"{'=' * 70}")
 
-            start = time.time()
-            response = ""
-            error = None
+        stream_tracker = StreamingTextCallbackHandler(
+            show_tool_status=False,
+            stream_to_stdout=False,
+        )
+        start = time.time()
+        response = ""
+        error = None
 
-            with trace_run() as trace:
-                try:
-                    response = run_router(case["prompt"]) or ""
-                except Exception as exc:
-                    error = f"{type(exc).__name__}: {exc}"
+        with trace_run(conversation_id=case["id"]) as trace:
+            try:
+                response = (
+                    run_router(
+                        case["prompt"],
+                        callback_handler=stream_tracker,
+                    )
+                    or ""
+                )
+            except Exception as exc:
+                error = f"{type(exc).__name__}: {exc}"
+            finally:
+                stream_tracker.flush()
+                if stream_tracker.ttft_seconds is not None:
+                    trace.ttft_seconds = stream_tracker.ttft_seconds
 
-            elapsed = round(time.time() - start, 2)
-            trace_dict = {
-                "agents_used": trace.agents_used,
-                "tools_used": trace.tools_used,
-                "model_calls": trace.model_calls,
-                "input_tokens": trace.input_tokens,
-                "output_tokens": trace.output_tokens,
-                "total_tokens": trace.total_tokens,
-                "agent_breakdown": trace.agent_breakdown,
+        elapsed = round(time.time() - start, 2)
+        trace_dict = {
+            "agents_used": trace.agents_used,
+            "tools_used": trace.tools_used,
+            "model_calls": trace.model_calls,
+            "input_tokens": trace.input_tokens,
+            "output_tokens": trace.output_tokens,
+            "cache_read_tokens": trace.cache_read_tokens,
+            "cache_write_tokens": trace.cache_write_tokens,
+            "total_tokens": trace.total_tokens,
+            "cost_usd": round(trace.cost_usd, 8),
+            "ttft_seconds": (
+                round(trace.ttft_seconds, 3)
+                if trace.ttft_seconds is not None
+                else elapsed
+            ),
+            "agent_breakdown": trace.agent_breakdown,
+        }
+
+        issues = evaluate_case(case, response, trace_dict, error)
+        status = "FAIL" if issues else "PASS"
+
+        print(
+            f"[{case['id']}] {status} | calls={trace.model_calls} | "
+            f"in={trace.input_tokens} | out={trace.output_tokens} | "
+            f"cache_read={trace.cache_read_tokens} | cache_write={trace.cache_write_tokens} | "
+            f"cost=${trace.cost_usd:.6f} | ttft={trace_dict['ttft_seconds']:.2f}s"
+        )
+        for issue in issues:
+            print(f"  ISSUE: {issue}")
+
+        results.append(
+            {
+                "id": case["id"],
+                "category": case["category"],
+                "name": case["name"],
+                "prompt": case["prompt"],
+                "status": status,
+                "issues": issues,
+                "elapsed_seconds": elapsed,
+                "response": response,
+                **trace_dict,
             }
-
-            issues = evaluate_case(case, response, trace_dict, error)
-            status = "FAIL" if issues else "PASS"
-
-            print(
-                f"[{case['id']}] {status} | calls={trace.model_calls} | "
-                f"tokens={trace.total_tokens} | agents={trace.agents_used} | tools={trace.tools_used}"
-            )
-            for issue in issues:
-                print(f"  ISSUE: {issue}")
-
-            results.append(
-                {
-                    "id": case["id"],
-                    "category": case["category"],
-                    "name": case["name"],
-                    "prompt": case["prompt"],
-                    "status": status,
-                    "issues": issues,
-                    "elapsed_seconds": elapsed,
-                    "response": response,
-                    **trace_dict,
-                }
-            )
-    finally:
-        if mcp_proc is not None:
-            mcp_proc.terminate()
-            mcp_proc.wait(timeout=5)
+        )
 
     total_elapsed = round(time.time() - total_start, 2)
+    n = len(results)
     passed = sum(1 for r in results if r["status"] == "PASS")
-    failed = len(results) - passed
-    avg_calls = round(sum(r["model_calls"] for r in results) / len(results), 2)
-    avg_input = round(sum(r["input_tokens"] for r in results) / len(results), 1)
-    avg_output = round(sum(r["output_tokens"] for r in results) / len(results), 1)
-    avg_total = round(sum(r["total_tokens"] for r in results) / len(results), 1)
+    failed = n - passed
 
-    payload = {
-        "total": len(results),
+    return {
+        "caching_enabled": enable_caching,
+        "total": n,
         "passed": passed,
         "failed": failed,
         "total_elapsed_seconds": total_elapsed,
         "averages": {
-            "model_calls": avg_calls,
-            "input_tokens": avg_input,
-            "output_tokens": avg_output,
-            "total_tokens": avg_total,
+            "model_calls": round(sum(r["model_calls"] for r in results) / n, 2),
+            "input_tokens": round(sum(r["input_tokens"] for r in results) / n, 1),
+            "output_tokens": round(sum(r["output_tokens"] for r in results) / n, 1),
+            "cache_read_tokens": round(sum(r["cache_read_tokens"] for r in results) / n, 1),
+            "cache_write_tokens": round(sum(r["cache_write_tokens"] for r in results) / n, 1),
+            "total_tokens": round(sum(r["total_tokens"] for r in results) / n, 1),
+            "cost_usd": round(sum(r["cost_usd"] for r in results) / n, 6),
+            "ttft_seconds": round(sum(r["ttft_seconds"] for r in results) / n, 2),
+        },
+        "totals": {
+            "model_calls": sum(r["model_calls"] for r in results),
+            "input_tokens": sum(r["input_tokens"] for r in results),
+            "output_tokens": sum(r["output_tokens"] for r in results),
+            "cache_read_tokens": sum(r["cache_read_tokens"] for r in results),
+            "cache_write_tokens": sum(r["cache_write_tokens"] for r in results),
+            "total_tokens": sum(r["total_tokens"] for r in results),
+            "cost_usd": round(sum(r["cost_usd"] for r in results), 6),
         },
         "results": results,
     }
-    RESULTS_JSON.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
-    print("\n" + "=" * 70)
-    print(f"SUMMARY: {passed}/{len(results)} PASS, {failed} FAIL in {total_elapsed}s")
-    print(
-        f"AVERAGES: model_calls={avg_calls}, input_tokens={avg_input}, "
-        f"output_tokens={avg_output}, total_tokens={avg_total}"
+
+def write_cost_report(no_cache: dict[str, Any], with_cache: dict[str, Any]) -> None:
+    avg_no = no_cache["averages"]
+    avg_yes = with_cache["averages"]
+    tot_no = no_cache["totals"]
+    tot_yes = with_cache["totals"]
+
+    avg_savings_usd = avg_no["cost_usd"] - avg_yes["cost_usd"]
+    avg_savings_pct = (
+        (avg_savings_usd / avg_no["cost_usd"] * 100.0)
+        if avg_no["cost_usd"] > 0
+        else 0.0
     )
-    print("=" * 70)
+    tot_savings_usd = tot_no["cost_usd"] - tot_yes["cost_usd"]
 
-    if failed:
-        sys.exit(1)
+    lines = [
+        "# StoreDesk Bedrock Cost & Latency Report",
+        "",
+        "**Router & Policy Checker Model:** `apac.amazon.nova-pro-v1:0` (`ap-southeast-2`)  ",
+        "**Specialists & Returns Graph Model:** `apac.amazon.nova-lite-v1:0` (`ap-southeast-2`)  ",
+        "**Suite:** 25 Scripted Conversations (`tests/conversations.md`, `T01`–`T25`)",
+        "",
+        "### Pricing Used (`app/metrics.py`, USD per 1M tokens)",
+        "- **Amazon Nova Pro (`apac.amazon.nova-pro-v1:0`):** `$0.80` input | `$3.20` output | `$0.80` cache-write | `$0.20` cache-read (75% discount)",
+        "- **Amazon Nova Lite (`apac.amazon.nova-lite-v1:0`):** `$0.06` input | `$0.24` output | `$0.06` cache-write | `$0.015` cache-read (75% discount)",
+        "",
+        "---",
+        "",
+        "## Summary: With vs. Without Prompt Caching",
+        "",
+        "| Metric | Without Caching | With Caching | Difference |",
+        "|---|---:|---:|---:|",
+        f"| Pass Rate | {no_cache['passed']}/{no_cache['total']} | {with_cache['passed']}/{with_cache['total']} | — |",
+        f"| **Avg Cost / Conversation (USD)** | **${avg_no['cost_usd']:.6f}** | **${avg_yes['cost_usd']:.6f}** | **-${avg_savings_usd:.6f} ({avg_savings_pct:.1f}%)** |",
+        f"| **Total Cost (25 Conversations)** | **${tot_no['cost_usd']:.6f}** | **${tot_yes['cost_usd']:.6f}** | **-${tot_savings_usd:.6f}** |",
+        f"| **Avg Time-to-First-Token (TTFT)** | {avg_no['ttft_seconds']:.2f}s | {avg_yes['ttft_seconds']:.2f}s | {avg_yes['ttft_seconds'] - avg_no['ttft_seconds']:+.2f}s |",
+        f"| Avg Model Calls / Conversation | {avg_no['model_calls']:.2f} | {avg_yes['model_calls']:.2f} | {avg_yes['model_calls'] - avg_no['model_calls']:+.2f} |",
+        f"| Avg Input Tokens (uncached) | {avg_no['input_tokens']:,.1f} | {avg_yes['input_tokens']:,.1f} | {avg_yes['input_tokens'] - avg_no['input_tokens']:+,.1f} |",
+        f"| Avg Cache-Read Tokens | {avg_no['cache_read_tokens']:,.1f} | {avg_yes['cache_read_tokens']:,.1f} | {avg_yes['cache_read_tokens'] - avg_no['cache_read_tokens']:+,.1f} |",
+        f"| Avg Cache-Write Tokens | {avg_no['cache_write_tokens']:,.1f} | {avg_yes['cache_write_tokens']:,.1f} | {avg_yes['cache_write_tokens'] - avg_no['cache_write_tokens']:+,.1f} |",
+        f"| Avg Output Tokens | {avg_no['output_tokens']:,.1f} | {avg_yes['output_tokens']:,.1f} | {avg_yes['output_tokens'] - avg_no['output_tokens']:+,.1f} |",
+        "",
+        "---",
+        "",
+        "## Per-Conversation Comparison (25 Conversations)",
+        "",
+        "| ID | Scenario | Status (No Cache / Cache) | Cost No Cache ($) | Cost With Cache ($) | Savings | TTFT No Cache | TTFT With Cache | Cache Read (With Cache) | Cache Write (With Cache) |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+
+    for r_no, r_yes in zip(no_cache["results"], with_cache["results"]):
+        diff = r_no["cost_usd"] - r_yes["cost_usd"]
+        pct = (diff / r_no["cost_usd"] * 100.0) if r_no["cost_usd"] > 0 else 0.0
+        lines.append(
+            f"| {r_yes['id']} | {r_yes['name']} | {r_no['status']} / {r_yes['status']} | "
+            f"${r_no['cost_usd']:.6f} | ${r_yes['cost_usd']:.6f} | "
+            f"${diff:+.6f} ({pct:+.1f}%) | "
+            f"{r_no['ttft_seconds']:.2f}s | {r_yes['ttft_seconds']:.2f}s | "
+            f"{r_yes['cache_read_tokens']:,} | {r_yes['cache_write_tokens']:,} |"
+        )
+
+    lines.extend([
+        "",
+        "---",
+        "",
+        "## Detailed Token Breakdown (With Caching Enabled)",
+        "",
+        "| ID | Model Calls | Input Tokens | Output Tokens | Cache Read Tokens | Cache Write Tokens | Total Tokens | Cost ($) | TTFT (s) |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ])
+
+    for r in with_cache["results"]:
+        lines.append(
+            f"| {r['id']} | {r['model_calls']} | {r['input_tokens']:,} | {r['output_tokens']:,} | "
+            f"{r['cache_read_tokens']:,} | {r['cache_write_tokens']:,} | "
+            f"{r['total_tokens']:,} | ${r['cost_usd']:.6f} | {r['ttft_seconds']:.2f}s |"
+        )
+
+    lines.append("")
+    COST_REPORT_MD.write_text("\n".join(lines), encoding="utf-8")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Run 25 StoreDesk conversations")
+    parser.add_argument(
+        "--compare-cache",
+        action="store_true",
+        help="Run all 25 without caching and with caching, and write reports/cost.md",
+    )
+    parser.add_argument(
+        "--no-cache",
+        action="store_true",
+        help="Disable prompt caching for a single 25-conversation run",
+    )
+    parser.add_argument(
+        "--quiet-traces",
+        action="store_true",
+        help="Disable Strands DEBUG logs and OTel console span spam during batch runs",
+    )
+    args = parser.parse_args()
+
+    configure_observability(
+        console_traces=not args.quiet_traces,
+        strands_debug=not args.quiet_traces,
+    )
+    REPORTS_DIR.mkdir(exist_ok=True)
+
+    mcp_proc = start_mcp_server_if_needed()
+    try:
+        if args.compare_cache:
+            no_cache_data = run_suite(enable_caching=False)
+            with_cache_data = run_suite(enable_caching=True)
+            write_cost_report(no_cache_data, with_cache_data)
+            (REPORTS_DIR / "cost_comparison.json").write_text(
+                json.dumps(
+                    {"without_caching": no_cache_data, "with_caching": with_cache_data},
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+            RESULTS_JSON.write_text(json.dumps(with_cache_data, indent=2), encoding="utf-8")
+
+            print("\n" + "=" * 70)
+            print(
+                f"WITHOUT CACHING: {no_cache_data['passed']}/{no_cache_data['total']} PASS | "
+                f"avg_cost=${no_cache_data['averages']['cost_usd']:.6f} | "
+                f"avg_ttft={no_cache_data['averages']['ttft_seconds']:.2f}s"
+            )
+            print(
+                f"WITH CACHING:    {with_cache_data['passed']}/{with_cache_data['total']} PASS | "
+                f"avg_cost=${with_cache_data['averages']['cost_usd']:.6f} | "
+                f"avg_ttft={with_cache_data['averages']['ttft_seconds']:.2f}s"
+            )
+            print(f"Cost report written to {COST_REPORT_MD}")
+            print("=" * 70)
+
+            if no_cache_data["failed"] or with_cache_data["failed"]:
+                sys.exit(1)
+        else:
+            payload = run_suite(enable_caching=not args.no_cache)
+            RESULTS_JSON.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+            print("\n" + "=" * 70)
+            print(
+                f"SUMMARY: {payload['passed']}/{payload['total']} PASS, "
+                f"{payload['failed']} FAIL in {payload['total_elapsed_seconds']}s"
+            )
+            print(
+                f"AVERAGES: calls={payload['averages']['model_calls']}, "
+                f"cost=${payload['averages']['cost_usd']:.6f}, "
+                f"ttft={payload['averages']['ttft_seconds']:.2f}s, "
+                f"total_tokens={payload['averages']['total_tokens']}"
+            )
+            print("=" * 70)
+            if payload["failed"]:
+                sys.exit(1)
+    finally:
+        if mcp_proc is not None:
+            mcp_proc.terminate()
+            mcp_proc.wait(timeout=5)
 
 
 if __name__ == "__main__":

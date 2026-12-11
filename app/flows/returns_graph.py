@@ -9,7 +9,12 @@ from strands.multiagent import GraphBuilder
 from strands.multiagent.graph import GraphState
 from strands.tools.mcp import MCPClient
 
-from app.agent_mcp import AWS_REGION, MODEL_ID, MCP_ENDPOINT
+from app.agent_mcp import (
+    AWS_REGION,
+    FAST_MODEL_ID,
+    MCP_ENDPOINT,
+    create_bedrock_model,
+)
 from app.observability import StoreDeskObservabilityHook
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -30,9 +35,9 @@ class EligibilityResult(BaseModel):
     )
 
 
-def create_model():
-    return BedrockModel(
-        model_id=MODEL_ID,
+def create_model(model_id: str = FAST_MODEL_ID):
+    return create_bedrock_model(
+        model_id=model_id,
         region_name=AWS_REGION,
     )
 
