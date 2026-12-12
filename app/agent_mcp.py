@@ -1,4 +1,5 @@
 import os
+import re
 from pathlib import Path
 
 from strands import Agent
@@ -27,6 +28,31 @@ MODEL_ID = os.getenv(
 AWS_REGION = os.getenv("AWS_REGION", "ap-southeast-2")
 
 
+def _normalize_guardrail_version(raw: str | None) -> str | None:
+    if not raw:
+        return None
+    cleaned = re.sub(r"^version\s+", "", raw.strip(), flags=re.IGNORECASE)
+    return cleaned or None
+
+
+GUARDRAIL_ID = os.getenv("STORE_DESK_GUARDRAIL_ID", "gn3ctfl54vpd").strip() or None
+GUARDRAIL_VERSION = _normalize_guardrail_version(
+    os.getenv("STORE_DESK_GUARDRAIL_VERSION", "3")
+)
+GUARDRAIL_TRACE = os.getenv("STORE_DESK_GUARDRAIL_TRACE", "enabled").strip() or "enabled"
+
+
+def get_guardrail_kwargs() -> dict[str, str]:
+    """Return Strands BedrockModel guardrail kwargs when guardrail ID and version are set."""
+    if GUARDRAIL_ID and GUARDRAIL_VERSION:
+        return {
+            "guardrail_id": GUARDRAIL_ID,
+            "guardrail_version": GUARDRAIL_VERSION,
+            "guardrail_trace": GUARDRAIL_TRACE,
+        }
+    return {}
+
+
 def is_prompt_caching_enabled() -> bool:
     """Return whether Bedrock prompt caching is enabled via STORE_DESK_PROMPT_CACHING."""
     raw = os.getenv("STORE_DESK_PROMPT_CACHING", "1").strip().lower()
@@ -39,7 +65,8 @@ def create_bedrock_model(
     enable_caching: bool | None = None,
 ) -> BedrockModel:
     """
-    Create a BedrockModel with cross-region profile ID and optional Strands prompt caching.
+    Create a BedrockModel with cross-region profile ID, optional prompt caching,
+    and configured Bedrock Guardrails.
 
     - For Anthropic Claude models, sets CacheConfig(strategy="auto", tools_ttl=True) to place
       cache checkpoints after tool definitions, system prompt, and durable messages.
@@ -47,9 +74,14 @@ def create_bedrock_model(
       after the system prompt (which covers the tool definitions + system prompt prefix without
       emitting tool-level cachePoint warnings, as Nova rejects cachePoint inside toolConfig).
     """
+    guardrail_options = get_guardrail_kwargs()
     caching = is_prompt_caching_enabled() if enable_caching is None else enable_caching
     if not caching:
-        return BedrockModel(model_id=model_id, region_name=region_name)
+        return BedrockModel(
+            model_id=model_id,
+            region_name=region_name,
+            **guardrail_options,
+        )
 
     if "anthropic" in model_id.lower():
         cache_config = CacheConfig(strategy="auto", tools_ttl=True)
@@ -60,14 +92,16 @@ def create_bedrock_model(
         model_id=model_id,
         region_name=region_name,
         cache_config=cache_config,
+        **guardrail_options,
     )
+
 
 MCP_ENDPOINT = os.getenv(
     "STORE_DESK_MCP_URL",
     "http://127.0.0.1:8000/mcp"
 )
 
-
+guardrail_kwargs = get_guardrail_kwargs()
 
 SYSTEM_PROMPT_PATH = (
     Path(__file__).resolve().parent.parent
@@ -80,9 +114,9 @@ SYSTEM_PROMPT = SYSTEM_PROMPT_PATH.read_text(encoding="utf-8")
 
 def run_agent(user_message: str, include_calculator: bool = True):
 
-    model = BedrockModel(
+    model = create_bedrock_model(
         model_id=MODEL_ID,
-        region_name=AWS_REGION
+        region_name=AWS_REGION,
     )
 
     with MCPClient(url=MCP_ENDPOINT) as mcp_client:
