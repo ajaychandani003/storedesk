@@ -1,0 +1,70 @@
+{
+    "name":  "StoreDeskAgentCore",
+    "version":  2,
+    "managedBy":  "CDK",
+    "runtimes":  [
+                     {
+                         "name":  "agent",
+                         "build":  "CodeZip",
+                         "entrypoint":  "main.py",
+                         "codeLocation":  "app/agent",
+                         "runtimeVersion":  "PYTHON_3_14",
+                         "authorizerType":  "CUSTOM_JWT",
+                         "authorizerConfiguration":  {
+                                                         "customJwtAuthorizer":  {
+                                                                                     "discoveryUrl":  "https://cognito-idp.ap-southeast-2.amazonaws.com/ap-southeast-2_H947VdTfp/.well-known/openid-configuration",
+                                                                                     "allowedAudience":  [
+                                                                                                             "2kv0te1ve8vfgt23hed22agq8f"
+                                                                                                         ]
+                                                                                 }
+                                                     },
+                         "requestHeaderAllowlist":  [
+                                                        "Authorization"
+                                                    ]
+                     }
+                 ],
+    "memories":  [
+                     {
+                         "name":  "StoreDeskMemory",
+                         "eventExpiryDuration":  30,
+                         "strategies":  [
+                                            {
+                                                "type":  "SUMMARIZATION",
+                                                "namespaceTemplates":  [
+                                                                           "/summaries/{actorId}/{sessionId}"
+                                                                       ]
+                                            },
+                                            {
+                                                "type":  "USER_PREFERENCE",
+                                                "namespaceTemplates":  [
+                                                                           "/users/{actorId}/preferences"
+                                                                       ]
+                                            }
+                                        ]
+                     }
+                 ],
+    "knowledgeBases":  [
+
+                       ],
+    "credentials":  [
+
+                    ],
+    "evaluators":  [
+
+                   ],
+    "onlineEvalConfigs":  [
+
+                          ],
+    "agentCoreGateways":  [
+
+                          ],
+    "policyEngines":  [
+
+                      ],
+    "configBundles":  [
+
+                      ],
+    "harnesses":  [
+
+                  ]
+}

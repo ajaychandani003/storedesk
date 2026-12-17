@@ -151,3 +151,37 @@ if __name__ == "__main__":
     )
     print("\nAgent response:")
     print(result)
+
+
+from contextlib import contextmanager
+from mcp.client.streamable_http import streamablehttp_client
+from strands.tools.mcp import MCPClient, MCPAgentTool
+
+GATEWAY_URL = (
+    "https://sdesk-gateway-afgjdo2nhz.gateway.bedrock-agentcore."
+    "ap-southeast-2.amazonaws.com/mcp"
+)
+
+@contextmanager
+def gateway_mcp_client(authorization: str):
+    if not authorization:
+        raise PermissionError("Gateway authorization is required.")
+
+    with MCPClient(
+        lambda: streamablehttp_client(
+            GATEWAY_URL,
+            headers={"Authorization": authorization},
+        )
+    ) as client:
+        yield client
+
+def get_gateway_tools(client):
+    return [
+        MCPAgentTool(
+            mcp_tool=item.mcp_tool,
+            mcp_client=item.mcp_client,
+            name_override=item.mcp_tool.name.split("___", 1)[-1].replace("-", "_"),
+        )
+        for item in client.list_tools_sync()
+    ]
+

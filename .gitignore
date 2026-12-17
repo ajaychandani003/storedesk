@@ -1,21 +1,41 @@
-
+# Python environments & caches
 venv/
 .venv/
 __pycache__/
 *.py[cod]
-
-.env
-.env.*
-!.env.example
-
-.vscode/
-.idea/
-
-*.log
 .pytest_cache/
 .coverage
 htmlcov/
 
-data/*
-!data/.gitkeep
+# Environment & secrets
+.env
+.env.*
+!.env.example
+agentcore/.env.local
+agentcore/.env*.local
+cognito-auth.json
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+
+# Logs & runtime state
+*.log
 sessions/
+*runtime-errors*.json
+*runtime-logs*.json
+*runtime-exceptions*.json
+
+# Build & packaging artifacts
+*.zip
+node_modules/
+agentcore/cdk/dist/
+agentcore/cdk/cdk.out/
+agentcore/.cache/
+agentcore/.cli/*
+!agentcore/.cli/deployed-state.json
+
+# Local data (keep StoreDesk SQLite database for runtime packaging)
+/data/*
+!/data/.gitkeep

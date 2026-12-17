@@ -1,0 +1,82 @@
+
+{
+  "gatewayIdentifier": "sdesk-gateway-afgjdo2nhz",
+  "name": "sdesk-tools",
+  "description": "StoreDesk customer and product tools",
+  "targetConfiguration": {
+    "mcp": {
+      "lambda": {
+        "lambdaArn": "arn:aws:lambda:ap-southeast-2:480749289257:function:sdesk-tools",
+        "toolSchema": {
+          "inlinePayload": [
+            {
+              "name": "get_order",
+              "description": "Get an order belonging to the authenticated customer.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "order_id": {
+                    "type": "string",
+                    "description": "The order ID."
+                  }
+                },
+                "required": ["order_id"]
+              }
+            },
+            {
+              "name": "list_customer_orders",
+              "description": "List orders belonging to the authenticated customer.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {}
+              }
+            },
+            {
+              "name": "search_products",
+              "description": "Search the store product catalogue.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string"
+                  },
+                  "limit": {
+                         "type": "integer",
+                          "description": "Maximum number of products to return (1 to 50)."
+                   },
+                  "category": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            {
+              "name": "check_return_eligibility",
+              "description": "Check whether an authenticated customer's order is eligible for return.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "order_id": {
+                    "type": "string",
+                    "description": "The order ID."
+                  }
+                },
+                "required": ["order_id"]
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "credentialProviderConfigurations": [
+    {
+      "credentialProviderType": "GATEWAY_IAM_ROLE"
+    }
+  ],
+  "metadataConfiguration": {
+    "allowedRequestHeaders": [
+      "x-customer-email"
+    ]
+  }
+}

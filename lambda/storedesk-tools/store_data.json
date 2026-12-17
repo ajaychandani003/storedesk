@@ -1,0 +1,2900 @@
+{
+  "customers": [
+    {
+      "id": 1,
+      "name": "John Smith",
+      "email": "customer1@example.com"
+    },
+    {
+      "id": 2,
+      "name": "Emma Smith",
+      "email": "customer2@example.com"
+    },
+    {
+      "id": 3,
+      "name": "Michael Smith",
+      "email": "customer3@example.com"
+    },
+    {
+      "id": 4,
+      "name": "Sophia Smith",
+      "email": "customer4@example.com"
+    },
+    {
+      "id": 5,
+      "name": "David Smith",
+      "email": "customer5@example.com"
+    },
+    {
+      "id": 6,
+      "name": "Olivia Smith",
+      "email": "customer6@example.com"
+    },
+    {
+      "id": 7,
+      "name": "James Smith",
+      "email": "customer7@example.com"
+    },
+    {
+      "id": 8,
+      "name": "Ava Smith",
+      "email": "customer8@example.com"
+    },
+    {
+      "id": 9,
+      "name": "Robert Smith",
+      "email": "customer9@example.com"
+    },
+    {
+      "id": 10,
+      "name": "Isabella Smith",
+      "email": "customer10@example.com"
+    },
+    {
+      "id": 11,
+      "name": "William Smith",
+      "email": "customer11@example.com"
+    },
+    {
+      "id": 12,
+      "name": "Mia Smith",
+      "email": "customer12@example.com"
+    },
+    {
+      "id": 13,
+      "name": "Daniel Smith",
+      "email": "customer13@example.com"
+    },
+    {
+      "id": 14,
+      "name": "Charlotte Smith",
+      "email": "customer14@example.com"
+    },
+    {
+      "id": 15,
+      "name": "Joseph Smith",
+      "email": "customer15@example.com"
+    },
+    {
+      "id": 16,
+      "name": "Amelia Smith",
+      "email": "customer16@example.com"
+    },
+    {
+      "id": 17,
+      "name": "Thomas Smith",
+      "email": "customer17@example.com"
+    },
+    {
+      "id": 18,
+      "name": "Harper Smith",
+      "email": "customer18@example.com"
+    },
+    {
+      "id": 19,
+      "name": "Charles Smith",
+      "email": "customer19@example.com"
+    },
+    {
+      "id": 20,
+      "name": "Evelyn Smith",
+      "email": "customer20@example.com"
+    },
+    {
+      "id": 21,
+      "name": "Ajay Smith",
+      "email": "customer21@example.com"
+    },
+    {
+      "id": 22,
+      "name": "Rahul Smith",
+      "email": "customer22@example.com"
+    },
+    {
+      "id": 23,
+      "name": "Priya Smith",
+      "email": "customer23@example.com"
+    },
+    {
+      "id": 24,
+      "name": "Neha Smith",
+      "email": "customer24@example.com"
+    },
+    {
+      "id": 25,
+      "name": "Arjun Smith",
+      "email": "customer25@example.com"
+    },
+    {
+      "id": 26,
+      "name": "Rohan Smith",
+      "email": "customer26@example.com"
+    },
+    {
+      "id": 27,
+      "name": "Ananya Smith",
+      "email": "customer27@example.com"
+    },
+    {
+      "id": 28,
+      "name": "Vikram Smith",
+      "email": "customer28@example.com"
+    },
+    {
+      "id": 29,
+      "name": "Sneha Smith",
+      "email": "customer29@example.com"
+    },
+    {
+      "id": 30,
+      "name": "Karan Smith",
+      "email": "customer30@example.com"
+    },
+    {
+      "id": 31,
+      "name": "John Johnson",
+      "email": "customer31@example.com"
+    },
+    {
+      "id": 32,
+      "name": "Emma Johnson",
+      "email": "customer32@example.com"
+    },
+    {
+      "id": 33,
+      "name": "Michael Johnson",
+      "email": "customer33@example.com"
+    },
+    {
+      "id": 34,
+      "name": "Sophia Johnson",
+      "email": "customer34@example.com"
+    },
+    {
+      "id": 35,
+      "name": "David Johnson",
+      "email": "customer35@example.com"
+    },
+    {
+      "id": 36,
+      "name": "Olivia Johnson",
+      "email": "customer36@example.com"
+    },
+    {
+      "id": 37,
+      "name": "James Johnson",
+      "email": "customer37@example.com"
+    },
+    {
+      "id": 38,
+      "name": "Ava Johnson",
+      "email": "customer38@example.com"
+    },
+    {
+      "id": 39,
+      "name": "Robert Johnson",
+      "email": "customer39@example.com"
+    },
+    {
+      "id": 40,
+      "name": "Isabella Johnson",
+      "email": "customer40@example.com"
+    },
+    {
+      "id": 41,
+      "name": "William Johnson",
+      "email": "customer41@example.com"
+    },
+    {
+      "id": 42,
+      "name": "Mia Johnson",
+      "email": "customer42@example.com"
+    },
+    {
+      "id": 43,
+      "name": "Daniel Johnson",
+      "email": "customer43@example.com"
+    },
+    {
+      "id": 44,
+      "name": "Charlotte Johnson",
+      "email": "customer44@example.com"
+    },
+    {
+      "id": 45,
+      "name": "Joseph Johnson",
+      "email": "customer45@example.com"
+    },
+    {
+      "id": 46,
+      "name": "Amelia Johnson",
+      "email": "customer46@example.com"
+    },
+    {
+      "id": 47,
+      "name": "Thomas Johnson",
+      "email": "customer47@example.com"
+    },
+    {
+      "id": 48,
+      "name": "Harper Johnson",
+      "email": "customer48@example.com"
+    },
+    {
+      "id": 49,
+      "name": "Charles Johnson",
+      "email": "customer49@example.com"
+    },
+    {
+      "id": 50,
+      "name": "Evelyn Johnson",
+      "email": "customer50@example.com"
+    }
+  ],
+  "orders": [
+    {
+      "id": 1,
+      "customer_id": 14,
+      "status": "shipped",
+      "created_at": "2026-09-14T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 7,
+          "name": "Webcam HD",
+          "quantity": 3,
+          "unit_price": 59.99
+        },
+        {
+          "product_id": 16,
+          "name": "Denim Jeans",
+          "quantity": 2,
+          "unit_price": 59.99
+        },
+        {
+          "product_id": 13,
+          "name": "Travel Backpack",
+          "quantity": 1,
+          "unit_price": 49.99
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "customer_id": 17,
+      "status": "shipped",
+      "created_at": "2026-11-08T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 18,
+          "name": "Air Fryer",
+          "quantity": 2,
+          "unit_price": 129.99
+        },
+        {
+          "product_id": 20,
+          "name": "Resistance Bands",
+          "quantity": 3,
+          "unit_price": 14.99
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "customer_id": 38,
+      "status": "returned",
+      "created_at": "2026-10-02T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 12,
+          "name": "Water Bottle",
+          "quantity": 2,
+          "unit_price": 15.99
+        },
+        {
+          "product_id": 8,
+          "name": "Gaming Mouse Pad",
+          "quantity": 1,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 5,
+          "name": "Bluetooth Headphones",
+          "quantity": 1,
+          "unit_price": 79.99
+        },
+        {
+          "product_id": 17,
+          "name": "Coffee Maker",
+          "quantity": 1,
+          "unit_price": 99.99
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "customer_id": 10,
+      "status": "placed",
+      "created_at": "2026-09-06T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 14,
+          "name": "Running Shoes",
+          "quantity": 2,
+          "unit_price": 89.99
+        },
+        {
+          "product_id": 3,
+          "name": "USB-C Hub",
+          "quantity": 2,
+          "unit_price": 39.99
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "customer_id": 39,
+      "status": "delivered",
+      "created_at": "2026-09-27T06:49:53.363091+00:00",
+      "delivered_at": "2026-09-30 06:49:53",
+      "items": [
+        {
+          "product_id": 18,
+          "name": "Air Fryer",
+          "quantity": 3,
+          "unit_price": 129.99
+        },
+        {
+          "product_id": 1,
+          "name": "Wireless Mouse",
+          "quantity": 3,
+          "unit_price": 25.99
+        },
+        {
+          "product_id": 4,
+          "name": "Laptop Stand",
+          "quantity": 2,
+          "unit_price": 45.0
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "customer_id": 50,
+      "status": "delivered",
+      "created_at": "2026-09-04T06:49:53.363091+00:00",
+      "delivered_at": "2026-09-07 06:49:53",
+      "items": [
+        {
+          "product_id": 4,
+          "name": "Laptop Stand",
+          "quantity": 1,
+          "unit_price": 45.0
+        },
+        {
+          "product_id": 10,
+          "name": "Standing Desk",
+          "quantity": 2,
+          "unit_price": 349.99
+        },
+        {
+          "product_id": 14,
+          "name": "Running Shoes",
+          "quantity": 1,
+          "unit_price": 89.99
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "customer_id": 47,
+      "status": "placed",
+      "created_at": "2026-10-23T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 17,
+          "name": "Coffee Maker",
+          "quantity": 3,
+          "unit_price": 99.99
+        },
+        {
+          "product_id": 4,
+          "name": "Laptop Stand",
+          "quantity": 2,
+          "unit_price": 45.0
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "customer_id": 41,
+      "status": "delivered",
+      "created_at": "2026-09-22T06:49:53.363091+00:00",
+      "delivered_at": "2026-09-25 06:49:53",
+      "items": [
+        {
+          "product_id": 5,
+          "name": "Bluetooth Headphones",
+          "quantity": 1,
+          "unit_price": 79.99
+        },
+        {
+          "product_id": 12,
+          "name": "Water Bottle",
+          "quantity": 3,
+          "unit_price": 15.99
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "customer_id": 50,
+      "status": "placed",
+      "created_at": "2026-09-19T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 20,
+          "name": "Resistance Bands",
+          "quantity": 2,
+          "unit_price": 14.99
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "customer_id": 32,
+      "status": "returned",
+      "created_at": "2026-11-23T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 12,
+          "name": "Water Bottle",
+          "quantity": 2,
+          "unit_price": 15.99
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "customer_id": 16,
+      "status": "delivered",
+      "created_at": "2026-11-18T06:49:53.363091+00:00",
+      "delivered_at": "2026-11-21 06:49:53",
+      "items": [
+        {
+          "product_id": 19,
+          "name": "Yoga Mat",
+          "quantity": 1,
+          "unit_price": 24.99
+        },
+        {
+          "product_id": 3,
+          "name": "USB-C Hub",
+          "quantity": 3,
+          "unit_price": 39.99
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "customer_id": 32,
+      "status": "placed",
+      "created_at": "2026-11-17T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 5,
+          "name": "Bluetooth Headphones",
+          "quantity": 3,
+          "unit_price": 79.99
+        },
+        {
+          "product_id": 16,
+          "name": "Denim Jeans",
+          "quantity": 1,
+          "unit_price": 59.99
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "customer_id": 17,
+      "status": "delivered",
+      "created_at": "2026-09-19T06:49:53.363091+00:00",
+      "delivered_at": "2026-09-22 06:49:53",
+      "items": [
+        {
+          "product_id": 7,
+          "name": "Webcam HD",
+          "quantity": 2,
+          "unit_price": 59.99
+        },
+        {
+          "product_id": 18,
+          "name": "Air Fryer",
+          "quantity": 3,
+          "unit_price": 129.99
+        },
+        {
+          "product_id": 20,
+          "name": "Resistance Bands",
+          "quantity": 3,
+          "unit_price": 14.99
+        },
+        {
+          "product_id": 10,
+          "name": "Standing Desk",
+          "quantity": 2,
+          "unit_price": 349.99
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "customer_id": 29,
+      "status": "delivered",
+      "created_at": "2026-09-20T06:49:53.363091+00:00",
+      "delivered_at": "2026-09-23 06:49:53",
+      "items": [
+        {
+          "product_id": 4,
+          "name": "Laptop Stand",
+          "quantity": 2,
+          "unit_price": 45.0
+        },
+        {
+          "product_id": 8,
+          "name": "Gaming Mouse Pad",
+          "quantity": 1,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 19,
+          "name": "Yoga Mat",
+          "quantity": 3,
+          "unit_price": 24.99
+        },
+        {
+          "product_id": 3,
+          "name": "USB-C Hub",
+          "quantity": 3,
+          "unit_price": 39.99
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "customer_id": 15,
+      "status": "delivered",
+      "created_at": "2026-09-11T06:49:53.363091+00:00",
+      "delivered_at": "2026-09-14 06:49:53",
+      "items": [
+        {
+          "product_id": 1,
+          "name": "Wireless Mouse",
+          "quantity": 3,
+          "unit_price": 25.99
+        },
+        {
+          "product_id": 3,
+          "name": "USB-C Hub",
+          "quantity": 3,
+          "unit_price": 39.99
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "customer_id": 4,
+      "status": "shipped",
+      "created_at": "2026-10-27T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 2,
+          "name": "Mechanical Keyboard",
+          "quantity": 2,
+          "unit_price": 89.99
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "customer_id": 5,
+      "status": "shipped",
+      "created_at": "2026-09-21T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 9,
+          "name": "Office Chair",
+          "quantity": 1,
+          "unit_price": 199.99
+        },
+        {
+          "product_id": 16,
+          "name": "Denim Jeans",
+          "quantity": 3,
+          "unit_price": 59.99
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "customer_id": 9,
+      "status": "returned",
+      "created_at": "2026-09-13T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 8,
+          "name": "Gaming Mouse Pad",
+          "quantity": 1,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 16,
+          "name": "Denim Jeans",
+          "quantity": 1,
+          "unit_price": 59.99
+        },
+        {
+          "product_id": 14,
+          "name": "Running Shoes",
+          "quantity": 3,
+          "unit_price": 89.99
+        },
+        {
+          "product_id": 7,
+          "name": "Webcam HD",
+          "quantity": 2,
+          "unit_price": 59.99
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "customer_id": 23,
+      "status": "returned",
+      "created_at": "2026-10-02T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 15,
+          "name": "Cotton T-Shirt",
+          "quantity": 2,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 2,
+          "name": "Mechanical Keyboard",
+          "quantity": 3,
+          "unit_price": 89.99
+        },
+        {
+          "product_id": 4,
+          "name": "Laptop Stand",
+          "quantity": 2,
+          "unit_price": 45.0
+        },
+        {
+          "product_id": 19,
+          "name": "Yoga Mat",
+          "quantity": 1,
+          "unit_price": 24.99
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "customer_id": 16,
+      "status": "shipped",
+      "created_at": "2026-11-01T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 18,
+          "name": "Air Fryer",
+          "quantity": 1,
+          "unit_price": 129.99
+        },
+        {
+          "product_id": 15,
+          "name": "Cotton T-Shirt",
+          "quantity": 2,
+          "unit_price": 19.99
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "customer_id": 12,
+      "status": "shipped",
+      "created_at": "2026-10-21T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 8,
+          "name": "Gaming Mouse Pad",
+          "quantity": 1,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 3,
+          "name": "USB-C Hub",
+          "quantity": 3,
+          "unit_price": 39.99
+        },
+        {
+          "product_id": 15,
+          "name": "Cotton T-Shirt",
+          "quantity": 3,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 4,
+          "name": "Laptop Stand",
+          "quantity": 1,
+          "unit_price": 45.0
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "customer_id": 6,
+      "status": "placed",
+      "created_at": "2026-10-26T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 14,
+          "name": "Running Shoes",
+          "quantity": 2,
+          "unit_price": 89.99
+        },
+        {
+          "product_id": 16,
+          "name": "Denim Jeans",
+          "quantity": 1,
+          "unit_price": 59.99
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "customer_id": 26,
+      "status": "shipped",
+      "created_at": "2026-11-18T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 13,
+          "name": "Travel Backpack",
+          "quantity": 2,
+          "unit_price": 49.99
+        },
+        {
+          "product_id": 1,
+          "name": "Wireless Mouse",
+          "quantity": 2,
+          "unit_price": 25.99
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "customer_id": 30,
+      "status": "returned",
+      "created_at": "2026-10-20T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 18,
+          "name": "Air Fryer",
+          "quantity": 2,
+          "unit_price": 129.99
+        },
+        {
+          "product_id": 16,
+          "name": "Denim Jeans",
+          "quantity": 1,
+          "unit_price": 59.99
+        },
+        {
+          "product_id": 5,
+          "name": "Bluetooth Headphones",
+          "quantity": 1,
+          "unit_price": 79.99
+        },
+        {
+          "product_id": 7,
+          "name": "Webcam HD",
+          "quantity": 3,
+          "unit_price": 59.99
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "customer_id": 48,
+      "status": "returned",
+      "created_at": "2026-09-17T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 11,
+          "name": "Desk Lamp",
+          "quantity": 1,
+          "unit_price": 29.99
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "customer_id": 4,
+      "status": "shipped",
+      "created_at": "2026-09-12T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 17,
+          "name": "Coffee Maker",
+          "quantity": 3,
+          "unit_price": 99.99
+        },
+        {
+          "product_id": 20,
+          "name": "Resistance Bands",
+          "quantity": 1,
+          "unit_price": 14.99
+        },
+        {
+          "product_id": 6,
+          "name": "Smart Watch",
+          "quantity": 1,
+          "unit_price": 149.99
+        },
+        {
+          "product_id": 2,
+          "name": "Mechanical Keyboard",
+          "quantity": 1,
+          "unit_price": 89.99
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "customer_id": 39,
+      "status": "returned",
+      "created_at": "2026-11-17T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 13,
+          "name": "Travel Backpack",
+          "quantity": 3,
+          "unit_price": 49.99
+        },
+        {
+          "product_id": 4,
+          "name": "Laptop Stand",
+          "quantity": 1,
+          "unit_price": 45.0
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "customer_id": 38,
+      "status": "shipped",
+      "created_at": "2026-09-10T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 20,
+          "name": "Resistance Bands",
+          "quantity": 1,
+          "unit_price": 14.99
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "customer_id": 27,
+      "status": "returned",
+      "created_at": "2026-09-02T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 9,
+          "name": "Office Chair",
+          "quantity": 1,
+          "unit_price": 199.99
+        },
+        {
+          "product_id": 7,
+          "name": "Webcam HD",
+          "quantity": 2,
+          "unit_price": 59.99
+        },
+        {
+          "product_id": 11,
+          "name": "Desk Lamp",
+          "quantity": 2,
+          "unit_price": 29.99
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "customer_id": 9,
+      "status": "shipped",
+      "created_at": "2026-09-01T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 15,
+          "name": "Cotton T-Shirt",
+          "quantity": 1,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 11,
+          "name": "Desk Lamp",
+          "quantity": 2,
+          "unit_price": 29.99
+        },
+        {
+          "product_id": 3,
+          "name": "USB-C Hub",
+          "quantity": 3,
+          "unit_price": 39.99
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "customer_id": 37,
+      "status": "placed",
+      "created_at": "2026-11-13T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 18,
+          "name": "Air Fryer",
+          "quantity": 1,
+          "unit_price": 129.99
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "customer_id": 33,
+      "status": "shipped",
+      "created_at": "2026-10-23T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 12,
+          "name": "Water Bottle",
+          "quantity": 1,
+          "unit_price": 15.99
+        },
+        {
+          "product_id": 3,
+          "name": "USB-C Hub",
+          "quantity": 2,
+          "unit_price": 39.99
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "customer_id": 19,
+      "status": "delivered",
+      "created_at": "2026-11-05T06:49:53.363091+00:00",
+      "delivered_at": "2026-11-08 06:49:53",
+      "items": [
+        {
+          "product_id": 18,
+          "name": "Air Fryer",
+          "quantity": 3,
+          "unit_price": 129.99
+        },
+        {
+          "product_id": 10,
+          "name": "Standing Desk",
+          "quantity": 3,
+          "unit_price": 349.99
+        },
+        {
+          "product_id": 17,
+          "name": "Coffee Maker",
+          "quantity": 2,
+          "unit_price": 99.99
+        },
+        {
+          "product_id": 1,
+          "name": "Wireless Mouse",
+          "quantity": 3,
+          "unit_price": 25.99
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "customer_id": 7,
+      "status": "delivered",
+      "created_at": "2026-11-08T06:49:53.363091+00:00",
+      "delivered_at": "2026-11-11 06:49:53",
+      "items": [
+        {
+          "product_id": 4,
+          "name": "Laptop Stand",
+          "quantity": 1,
+          "unit_price": 45.0
+        },
+        {
+          "product_id": 20,
+          "name": "Resistance Bands",
+          "quantity": 2,
+          "unit_price": 14.99
+        },
+        {
+          "product_id": 18,
+          "name": "Air Fryer",
+          "quantity": 2,
+          "unit_price": 129.99
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "customer_id": 39,
+      "status": "delivered",
+      "created_at": "2026-10-30T06:49:53.363091+00:00",
+      "delivered_at": "2026-11-02 06:49:53",
+      "items": [
+        {
+          "product_id": 7,
+          "name": "Webcam HD",
+          "quantity": 2,
+          "unit_price": 59.99
+        },
+        {
+          "product_id": 9,
+          "name": "Office Chair",
+          "quantity": 2,
+          "unit_price": 199.99
+        },
+        {
+          "product_id": 17,
+          "name": "Coffee Maker",
+          "quantity": 1,
+          "unit_price": 99.99
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "customer_id": 6,
+      "status": "shipped",
+      "created_at": "2026-09-05T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 9,
+          "name": "Office Chair",
+          "quantity": 1,
+          "unit_price": 199.99
+        },
+        {
+          "product_id": 2,
+          "name": "Mechanical Keyboard",
+          "quantity": 3,
+          "unit_price": 89.99
+        },
+        {
+          "product_id": 1,
+          "name": "Wireless Mouse",
+          "quantity": 2,
+          "unit_price": 25.99
+        },
+        {
+          "product_id": 11,
+          "name": "Desk Lamp",
+          "quantity": 1,
+          "unit_price": 29.99
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "customer_id": 48,
+      "status": "returned",
+      "created_at": "2026-09-30T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 18,
+          "name": "Air Fryer",
+          "quantity": 3,
+          "unit_price": 129.99
+        },
+        {
+          "product_id": 1,
+          "name": "Wireless Mouse",
+          "quantity": 1,
+          "unit_price": 25.99
+        },
+        {
+          "product_id": 4,
+          "name": "Laptop Stand",
+          "quantity": 3,
+          "unit_price": 45.0
+        },
+        {
+          "product_id": 3,
+          "name": "USB-C Hub",
+          "quantity": 1,
+          "unit_price": 39.99
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "customer_id": 24,
+      "status": "delivered",
+      "created_at": "2026-09-12T06:49:53.363091+00:00",
+      "delivered_at": "2026-09-15 06:49:53",
+      "items": [
+        {
+          "product_id": 14,
+          "name": "Running Shoes",
+          "quantity": 1,
+          "unit_price": 89.99
+        },
+        {
+          "product_id": 5,
+          "name": "Bluetooth Headphones",
+          "quantity": 2,
+          "unit_price": 79.99
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "customer_id": 24,
+      "status": "returned",
+      "created_at": "2026-11-20T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 7,
+          "name": "Webcam HD",
+          "quantity": 2,
+          "unit_price": 59.99
+        },
+        {
+          "product_id": 8,
+          "name": "Gaming Mouse Pad",
+          "quantity": 3,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 4,
+          "name": "Laptop Stand",
+          "quantity": 2,
+          "unit_price": 45.0
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "customer_id": 40,
+      "status": "placed",
+      "created_at": "2026-11-06T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 6,
+          "name": "Smart Watch",
+          "quantity": 2,
+          "unit_price": 149.99
+        },
+        {
+          "product_id": 20,
+          "name": "Resistance Bands",
+          "quantity": 1,
+          "unit_price": 14.99
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "customer_id": 12,
+      "status": "shipped",
+      "created_at": "2026-10-14T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 8,
+          "name": "Gaming Mouse Pad",
+          "quantity": 2,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 9,
+          "name": "Office Chair",
+          "quantity": 1,
+          "unit_price": 199.99
+        },
+        {
+          "product_id": 6,
+          "name": "Smart Watch",
+          "quantity": 2,
+          "unit_price": 149.99
+        },
+        {
+          "product_id": 4,
+          "name": "Laptop Stand",
+          "quantity": 1,
+          "unit_price": 45.0
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "customer_id": 13,
+      "status": "placed",
+      "created_at": "2026-09-28T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 10,
+          "name": "Standing Desk",
+          "quantity": 1,
+          "unit_price": 349.99
+        },
+        {
+          "product_id": 8,
+          "name": "Gaming Mouse Pad",
+          "quantity": 3,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 19,
+          "name": "Yoga Mat",
+          "quantity": 1,
+          "unit_price": 24.99
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "customer_id": 26,
+      "status": "shipped",
+      "created_at": "2026-10-14T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 3,
+          "name": "USB-C Hub",
+          "quantity": 3,
+          "unit_price": 39.99
+        },
+        {
+          "product_id": 9,
+          "name": "Office Chair",
+          "quantity": 3,
+          "unit_price": 199.99
+        },
+        {
+          "product_id": 12,
+          "name": "Water Bottle",
+          "quantity": 2,
+          "unit_price": 15.99
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "customer_id": 44,
+      "status": "shipped",
+      "created_at": "2026-09-18T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 1,
+          "name": "Wireless Mouse",
+          "quantity": 1,
+          "unit_price": 25.99
+        },
+        {
+          "product_id": 4,
+          "name": "Laptop Stand",
+          "quantity": 3,
+          "unit_price": 45.0
+        },
+        {
+          "product_id": 9,
+          "name": "Office Chair",
+          "quantity": 2,
+          "unit_price": 199.99
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "customer_id": 3,
+      "status": "placed",
+      "created_at": "2026-11-12T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 12,
+          "name": "Water Bottle",
+          "quantity": 1,
+          "unit_price": 15.99
+        },
+        {
+          "product_id": 11,
+          "name": "Desk Lamp",
+          "quantity": 2,
+          "unit_price": 29.99
+        },
+        {
+          "product_id": 14,
+          "name": "Running Shoes",
+          "quantity": 3,
+          "unit_price": 89.99
+        },
+        {
+          "product_id": 17,
+          "name": "Coffee Maker",
+          "quantity": 1,
+          "unit_price": 99.99
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "customer_id": 17,
+      "status": "delivered",
+      "created_at": "2026-11-20T06:49:53.363091+00:00",
+      "delivered_at": "2026-11-23 06:49:53",
+      "items": [
+        {
+          "product_id": 1,
+          "name": "Wireless Mouse",
+          "quantity": 2,
+          "unit_price": 25.99
+        },
+        {
+          "product_id": 17,
+          "name": "Coffee Maker",
+          "quantity": 2,
+          "unit_price": 99.99
+        },
+        {
+          "product_id": 18,
+          "name": "Air Fryer",
+          "quantity": 1,
+          "unit_price": 129.99
+        },
+        {
+          "product_id": 7,
+          "name": "Webcam HD",
+          "quantity": 3,
+          "unit_price": 59.99
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "customer_id": 22,
+      "status": "delivered",
+      "created_at": "2026-09-07T06:49:53.363091+00:00",
+      "delivered_at": "2026-09-10 06:49:53",
+      "items": [
+        {
+          "product_id": 4,
+          "name": "Laptop Stand",
+          "quantity": 2,
+          "unit_price": 45.0
+        },
+        {
+          "product_id": 10,
+          "name": "Standing Desk",
+          "quantity": 3,
+          "unit_price": 349.99
+        },
+        {
+          "product_id": 17,
+          "name": "Coffee Maker",
+          "quantity": 2,
+          "unit_price": 99.99
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "customer_id": 21,
+      "status": "delivered",
+      "created_at": "2026-10-05T06:49:53.363091+00:00",
+      "delivered_at": "2026-10-08 06:49:53",
+      "items": [
+        {
+          "product_id": 18,
+          "name": "Air Fryer",
+          "quantity": 2,
+          "unit_price": 129.99
+        },
+        {
+          "product_id": 5,
+          "name": "Bluetooth Headphones",
+          "quantity": 3,
+          "unit_price": 79.99
+        },
+        {
+          "product_id": 7,
+          "name": "Webcam HD",
+          "quantity": 2,
+          "unit_price": 59.99
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "customer_id": 44,
+      "status": "placed",
+      "created_at": "2026-11-03T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 13,
+          "name": "Travel Backpack",
+          "quantity": 2,
+          "unit_price": 49.99
+        },
+        {
+          "product_id": 18,
+          "name": "Air Fryer",
+          "quantity": 2,
+          "unit_price": 129.99
+        },
+        {
+          "product_id": 1,
+          "name": "Wireless Mouse",
+          "quantity": 1,
+          "unit_price": 25.99
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "customer_id": 28,
+      "status": "shipped",
+      "created_at": "2026-09-12T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 15,
+          "name": "Cotton T-Shirt",
+          "quantity": 3,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 20,
+          "name": "Resistance Bands",
+          "quantity": 1,
+          "unit_price": 14.99
+        },
+        {
+          "product_id": 19,
+          "name": "Yoga Mat",
+          "quantity": 3,
+          "unit_price": 24.99
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "customer_id": 31,
+      "status": "returned",
+      "created_at": "2026-11-04T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 10,
+          "name": "Standing Desk",
+          "quantity": 3,
+          "unit_price": 349.99
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "customer_id": 43,
+      "status": "shipped",
+      "created_at": "2026-09-05T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 3,
+          "name": "USB-C Hub",
+          "quantity": 1,
+          "unit_price": 39.99
+        },
+        {
+          "product_id": 8,
+          "name": "Gaming Mouse Pad",
+          "quantity": 1,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 10,
+          "name": "Standing Desk",
+          "quantity": 1,
+          "unit_price": 349.99
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "customer_id": 2,
+      "status": "placed",
+      "created_at": "2026-11-20T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 16,
+          "name": "Denim Jeans",
+          "quantity": 2,
+          "unit_price": 59.99
+        },
+        {
+          "product_id": 3,
+          "name": "USB-C Hub",
+          "quantity": 2,
+          "unit_price": 39.99
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "customer_id": 41,
+      "status": "delivered",
+      "created_at": "2026-09-13T06:49:53.363091+00:00",
+      "delivered_at": "2026-09-16 06:49:53",
+      "items": [
+        {
+          "product_id": 13,
+          "name": "Travel Backpack",
+          "quantity": 2,
+          "unit_price": 49.99
+        },
+        {
+          "product_id": 16,
+          "name": "Denim Jeans",
+          "quantity": 1,
+          "unit_price": 59.99
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "customer_id": 10,
+      "status": "placed",
+      "created_at": "2026-09-03T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 4,
+          "name": "Laptop Stand",
+          "quantity": 2,
+          "unit_price": 45.0
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "customer_id": 15,
+      "status": "shipped",
+      "created_at": "2026-11-03T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 2,
+          "name": "Mechanical Keyboard",
+          "quantity": 2,
+          "unit_price": 89.99
+        },
+        {
+          "product_id": 18,
+          "name": "Air Fryer",
+          "quantity": 1,
+          "unit_price": 129.99
+        },
+        {
+          "product_id": 8,
+          "name": "Gaming Mouse Pad",
+          "quantity": 2,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 4,
+          "name": "Laptop Stand",
+          "quantity": 3,
+          "unit_price": 45.0
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "customer_id": 34,
+      "status": "delivered",
+      "created_at": "2026-09-15T06:49:53.363091+00:00",
+      "delivered_at": "2026-09-18 06:49:53",
+      "items": [
+        {
+          "product_id": 15,
+          "name": "Cotton T-Shirt",
+          "quantity": 3,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 17,
+          "name": "Coffee Maker",
+          "quantity": 2,
+          "unit_price": 99.99
+        },
+        {
+          "product_id": 14,
+          "name": "Running Shoes",
+          "quantity": 1,
+          "unit_price": 89.99
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "customer_id": 48,
+      "status": "delivered",
+      "created_at": "2026-09-26T06:49:53.363091+00:00",
+      "delivered_at": "2026-09-29 06:49:53",
+      "items": [
+        {
+          "product_id": 9,
+          "name": "Office Chair",
+          "quantity": 2,
+          "unit_price": 199.99
+        },
+        {
+          "product_id": 8,
+          "name": "Gaming Mouse Pad",
+          "quantity": 3,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 20,
+          "name": "Resistance Bands",
+          "quantity": 1,
+          "unit_price": 14.99
+        },
+        {
+          "product_id": 17,
+          "name": "Coffee Maker",
+          "quantity": 2,
+          "unit_price": 99.99
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "customer_id": 29,
+      "status": "placed",
+      "created_at": "2026-11-16T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 8,
+          "name": "Gaming Mouse Pad",
+          "quantity": 2,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 9,
+          "name": "Office Chair",
+          "quantity": 3,
+          "unit_price": 199.99
+        },
+        {
+          "product_id": 11,
+          "name": "Desk Lamp",
+          "quantity": 1,
+          "unit_price": 29.99
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "customer_id": 9,
+      "status": "delivered",
+      "created_at": "2026-11-06T06:49:53.363091+00:00",
+      "delivered_at": "2026-11-09 06:49:53",
+      "items": [
+        {
+          "product_id": 13,
+          "name": "Travel Backpack",
+          "quantity": 3,
+          "unit_price": 49.99
+        },
+        {
+          "product_id": 5,
+          "name": "Bluetooth Headphones",
+          "quantity": 1,
+          "unit_price": 79.99
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "customer_id": 5,
+      "status": "placed",
+      "created_at": "2026-10-03T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 11,
+          "name": "Desk Lamp",
+          "quantity": 1,
+          "unit_price": 29.99
+        },
+        {
+          "product_id": 18,
+          "name": "Air Fryer",
+          "quantity": 1,
+          "unit_price": 129.99
+        },
+        {
+          "product_id": 15,
+          "name": "Cotton T-Shirt",
+          "quantity": 2,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 14,
+          "name": "Running Shoes",
+          "quantity": 2,
+          "unit_price": 89.99
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "customer_id": 50,
+      "status": "placed",
+      "created_at": "2026-09-12T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 19,
+          "name": "Yoga Mat",
+          "quantity": 2,
+          "unit_price": 24.99
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "customer_id": 31,
+      "status": "placed",
+      "created_at": "2026-11-25T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 10,
+          "name": "Standing Desk",
+          "quantity": 3,
+          "unit_price": 349.99
+        },
+        {
+          "product_id": 13,
+          "name": "Travel Backpack",
+          "quantity": 3,
+          "unit_price": 49.99
+        },
+        {
+          "product_id": 14,
+          "name": "Running Shoes",
+          "quantity": 3,
+          "unit_price": 89.99
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "customer_id": 35,
+      "status": "delivered",
+      "created_at": "2026-09-09T06:49:53.363091+00:00",
+      "delivered_at": "2026-09-12 06:49:53",
+      "items": [
+        {
+          "product_id": 16,
+          "name": "Denim Jeans",
+          "quantity": 2,
+          "unit_price": 59.99
+        },
+        {
+          "product_id": 8,
+          "name": "Gaming Mouse Pad",
+          "quantity": 2,
+          "unit_price": 19.99
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "customer_id": 32,
+      "status": "returned",
+      "created_at": "2026-11-22T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 11,
+          "name": "Desk Lamp",
+          "quantity": 1,
+          "unit_price": 29.99
+        },
+        {
+          "product_id": 13,
+          "name": "Travel Backpack",
+          "quantity": 3,
+          "unit_price": 49.99
+        },
+        {
+          "product_id": 6,
+          "name": "Smart Watch",
+          "quantity": 3,
+          "unit_price": 149.99
+        },
+        {
+          "product_id": 15,
+          "name": "Cotton T-Shirt",
+          "quantity": 1,
+          "unit_price": 19.99
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "customer_id": 26,
+      "status": "placed",
+      "created_at": "2026-09-11T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 3,
+          "name": "USB-C Hub",
+          "quantity": 3,
+          "unit_price": 39.99
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "customer_id": 28,
+      "status": "returned",
+      "created_at": "2026-11-08T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 6,
+          "name": "Smart Watch",
+          "quantity": 2,
+          "unit_price": 149.99
+        },
+        {
+          "product_id": 2,
+          "name": "Mechanical Keyboard",
+          "quantity": 1,
+          "unit_price": 89.99
+        },
+        {
+          "product_id": 9,
+          "name": "Office Chair",
+          "quantity": 2,
+          "unit_price": 199.99
+        },
+        {
+          "product_id": 13,
+          "name": "Travel Backpack",
+          "quantity": 2,
+          "unit_price": 49.99
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "customer_id": 22,
+      "status": "shipped",
+      "created_at": "2026-10-08T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 14,
+          "name": "Running Shoes",
+          "quantity": 2,
+          "unit_price": 89.99
+        },
+        {
+          "product_id": 9,
+          "name": "Office Chair",
+          "quantity": 1,
+          "unit_price": 199.99
+        },
+        {
+          "product_id": 3,
+          "name": "USB-C Hub",
+          "quantity": 3,
+          "unit_price": 39.99
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "customer_id": 35,
+      "status": "returned",
+      "created_at": "2026-11-19T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 8,
+          "name": "Gaming Mouse Pad",
+          "quantity": 1,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 3,
+          "name": "USB-C Hub",
+          "quantity": 1,
+          "unit_price": 39.99
+        },
+        {
+          "product_id": 2,
+          "name": "Mechanical Keyboard",
+          "quantity": 1,
+          "unit_price": 89.99
+        }
+      ]
+    },
+    {
+      "id": 70,
+      "customer_id": 2,
+      "status": "placed",
+      "created_at": "2026-09-07T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 8,
+          "name": "Gaming Mouse Pad",
+          "quantity": 2,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 5,
+          "name": "Bluetooth Headphones",
+          "quantity": 3,
+          "unit_price": 79.99
+        }
+      ]
+    },
+    {
+      "id": 71,
+      "customer_id": 8,
+      "status": "placed",
+      "created_at": "2026-09-14T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 15,
+          "name": "Cotton T-Shirt",
+          "quantity": 2,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 9,
+          "name": "Office Chair",
+          "quantity": 1,
+          "unit_price": 199.99
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "customer_id": 39,
+      "status": "returned",
+      "created_at": "2026-09-09T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 6,
+          "name": "Smart Watch",
+          "quantity": 2,
+          "unit_price": 149.99
+        }
+      ]
+    },
+    {
+      "id": 73,
+      "customer_id": 7,
+      "status": "delivered",
+      "created_at": "2026-09-12T06:49:53.363091+00:00",
+      "delivered_at": "2026-09-15 06:49:53",
+      "items": [
+        {
+          "product_id": 10,
+          "name": "Standing Desk",
+          "quantity": 3,
+          "unit_price": 349.99
+        }
+      ]
+    },
+    {
+      "id": 74,
+      "customer_id": 44,
+      "status": "returned",
+      "created_at": "2026-10-08T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 7,
+          "name": "Webcam HD",
+          "quantity": 3,
+          "unit_price": 59.99
+        },
+        {
+          "product_id": 3,
+          "name": "USB-C Hub",
+          "quantity": 2,
+          "unit_price": 39.99
+        },
+        {
+          "product_id": 8,
+          "name": "Gaming Mouse Pad",
+          "quantity": 3,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 4,
+          "name": "Laptop Stand",
+          "quantity": 3,
+          "unit_price": 45.0
+        }
+      ]
+    },
+    {
+      "id": 75,
+      "customer_id": 8,
+      "status": "delivered",
+      "created_at": "2026-09-14T06:49:53.363091+00:00",
+      "delivered_at": "2026-09-17 06:49:53",
+      "items": [
+        {
+          "product_id": 12,
+          "name": "Water Bottle",
+          "quantity": 3,
+          "unit_price": 15.99
+        }
+      ]
+    },
+    {
+      "id": 76,
+      "customer_id": 28,
+      "status": "returned",
+      "created_at": "2026-09-02T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 3,
+          "name": "USB-C Hub",
+          "quantity": 1,
+          "unit_price": 39.99
+        },
+        {
+          "product_id": 17,
+          "name": "Coffee Maker",
+          "quantity": 2,
+          "unit_price": 99.99
+        },
+        {
+          "product_id": 11,
+          "name": "Desk Lamp",
+          "quantity": 2,
+          "unit_price": 29.99
+        }
+      ]
+    },
+    {
+      "id": 77,
+      "customer_id": 7,
+      "status": "shipped",
+      "created_at": "2026-10-01T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 15,
+          "name": "Cotton T-Shirt",
+          "quantity": 1,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 5,
+          "name": "Bluetooth Headphones",
+          "quantity": 3,
+          "unit_price": 79.99
+        },
+        {
+          "product_id": 14,
+          "name": "Running Shoes",
+          "quantity": 3,
+          "unit_price": 89.99
+        }
+      ]
+    },
+    {
+      "id": 78,
+      "customer_id": 42,
+      "status": "delivered",
+      "created_at": "2026-10-22T06:49:53.363091+00:00",
+      "delivered_at": "2026-10-25 06:49:53",
+      "items": [
+        {
+          "product_id": 15,
+          "name": "Cotton T-Shirt",
+          "quantity": 1,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 14,
+          "name": "Running Shoes",
+          "quantity": 1,
+          "unit_price": 89.99
+        },
+        {
+          "product_id": 9,
+          "name": "Office Chair",
+          "quantity": 2,
+          "unit_price": 199.99
+        },
+        {
+          "product_id": 11,
+          "name": "Desk Lamp",
+          "quantity": 2,
+          "unit_price": 29.99
+        }
+      ]
+    },
+    {
+      "id": 79,
+      "customer_id": 16,
+      "status": "returned",
+      "created_at": "2026-09-27T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 11,
+          "name": "Desk Lamp",
+          "quantity": 1,
+          "unit_price": 29.99
+        },
+        {
+          "product_id": 1,
+          "name": "Wireless Mouse",
+          "quantity": 2,
+          "unit_price": 25.99
+        },
+        {
+          "product_id": 16,
+          "name": "Denim Jeans",
+          "quantity": 1,
+          "unit_price": 59.99
+        },
+        {
+          "product_id": 20,
+          "name": "Resistance Bands",
+          "quantity": 2,
+          "unit_price": 14.99
+        }
+      ]
+    },
+    {
+      "id": 80,
+      "customer_id": 17,
+      "status": "returned",
+      "created_at": "2026-10-13T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 20,
+          "name": "Resistance Bands",
+          "quantity": 1,
+          "unit_price": 14.99
+        },
+        {
+          "product_id": 9,
+          "name": "Office Chair",
+          "quantity": 3,
+          "unit_price": 199.99
+        },
+        {
+          "product_id": 18,
+          "name": "Air Fryer",
+          "quantity": 1,
+          "unit_price": 129.99
+        }
+      ]
+    },
+    {
+      "id": 81,
+      "customer_id": 6,
+      "status": "delivered",
+      "created_at": "2026-10-26T06:49:53.363091+00:00",
+      "delivered_at": "2026-10-29 06:49:53",
+      "items": [
+        {
+          "product_id": 16,
+          "name": "Denim Jeans",
+          "quantity": 3,
+          "unit_price": 59.99
+        },
+        {
+          "product_id": 18,
+          "name": "Air Fryer",
+          "quantity": 3,
+          "unit_price": 129.99
+        },
+        {
+          "product_id": 8,
+          "name": "Gaming Mouse Pad",
+          "quantity": 2,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 20,
+          "name": "Resistance Bands",
+          "quantity": 2,
+          "unit_price": 14.99
+        }
+      ]
+    },
+    {
+      "id": 82,
+      "customer_id": 2,
+      "status": "shipped",
+      "created_at": "2026-11-14T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 8,
+          "name": "Gaming Mouse Pad",
+          "quantity": 2,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 13,
+          "name": "Travel Backpack",
+          "quantity": 3,
+          "unit_price": 49.99
+        },
+        {
+          "product_id": 20,
+          "name": "Resistance Bands",
+          "quantity": 3,
+          "unit_price": 14.99
+        }
+      ]
+    },
+    {
+      "id": 83,
+      "customer_id": 24,
+      "status": "shipped",
+      "created_at": "2026-09-26T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 14,
+          "name": "Running Shoes",
+          "quantity": 2,
+          "unit_price": 89.99
+        },
+        {
+          "product_id": 18,
+          "name": "Air Fryer",
+          "quantity": 3,
+          "unit_price": 129.99
+        },
+        {
+          "product_id": 11,
+          "name": "Desk Lamp",
+          "quantity": 2,
+          "unit_price": 29.99
+        }
+      ]
+    },
+    {
+      "id": 84,
+      "customer_id": 18,
+      "status": "returned",
+      "created_at": "2026-10-17T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 8,
+          "name": "Gaming Mouse Pad",
+          "quantity": 2,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 4,
+          "name": "Laptop Stand",
+          "quantity": 1,
+          "unit_price": 45.0
+        },
+        {
+          "product_id": 7,
+          "name": "Webcam HD",
+          "quantity": 3,
+          "unit_price": 59.99
+        }
+      ]
+    },
+    {
+      "id": 85,
+      "customer_id": 35,
+      "status": "returned",
+      "created_at": "2026-08-29T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 7,
+          "name": "Webcam HD",
+          "quantity": 3,
+          "unit_price": 59.99
+        },
+        {
+          "product_id": 20,
+          "name": "Resistance Bands",
+          "quantity": 2,
+          "unit_price": 14.99
+        }
+      ]
+    },
+    {
+      "id": 86,
+      "customer_id": 18,
+      "status": "placed",
+      "created_at": "2026-09-11T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 4,
+          "name": "Laptop Stand",
+          "quantity": 1,
+          "unit_price": 45.0
+        },
+        {
+          "product_id": 7,
+          "name": "Webcam HD",
+          "quantity": 2,
+          "unit_price": 59.99
+        },
+        {
+          "product_id": 10,
+          "name": "Standing Desk",
+          "quantity": 1,
+          "unit_price": 349.99
+        }
+      ]
+    },
+    {
+      "id": 87,
+      "customer_id": 20,
+      "status": "delivered",
+      "created_at": "2026-11-24T06:49:53.363091+00:00",
+      "delivered_at": "2026-11-27 06:49:53",
+      "items": [
+        {
+          "product_id": 9,
+          "name": "Office Chair",
+          "quantity": 1,
+          "unit_price": 199.99
+        },
+        {
+          "product_id": 2,
+          "name": "Mechanical Keyboard",
+          "quantity": 3,
+          "unit_price": 89.99
+        }
+      ]
+    },
+    {
+      "id": 88,
+      "customer_id": 19,
+      "status": "returned",
+      "created_at": "2026-08-28T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 16,
+          "name": "Denim Jeans",
+          "quantity": 1,
+          "unit_price": 59.99
+        },
+        {
+          "product_id": 4,
+          "name": "Laptop Stand",
+          "quantity": 3,
+          "unit_price": 45.0
+        }
+      ]
+    },
+    {
+      "id": 89,
+      "customer_id": 19,
+      "status": "placed",
+      "created_at": "2026-09-26T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 15,
+          "name": "Cotton T-Shirt",
+          "quantity": 2,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 11,
+          "name": "Desk Lamp",
+          "quantity": 2,
+          "unit_price": 29.99
+        },
+        {
+          "product_id": 6,
+          "name": "Smart Watch",
+          "quantity": 1,
+          "unit_price": 149.99
+        },
+        {
+          "product_id": 2,
+          "name": "Mechanical Keyboard",
+          "quantity": 1,
+          "unit_price": 89.99
+        }
+      ]
+    },
+    {
+      "id": 90,
+      "customer_id": 26,
+      "status": "delivered",
+      "created_at": "2026-09-24T06:49:53.363091+00:00",
+      "delivered_at": "2026-09-27 06:49:53",
+      "items": [
+        {
+          "product_id": 19,
+          "name": "Yoga Mat",
+          "quantity": 3,
+          "unit_price": 24.99
+        }
+      ]
+    },
+    {
+      "id": 91,
+      "customer_id": 44,
+      "status": "returned",
+      "created_at": "2026-11-19T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 5,
+          "name": "Bluetooth Headphones",
+          "quantity": 2,
+          "unit_price": 79.99
+        },
+        {
+          "product_id": 19,
+          "name": "Yoga Mat",
+          "quantity": 1,
+          "unit_price": 24.99
+        }
+      ]
+    },
+    {
+      "id": 92,
+      "customer_id": 16,
+      "status": "placed",
+      "created_at": "2026-11-10T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 20,
+          "name": "Resistance Bands",
+          "quantity": 2,
+          "unit_price": 14.99
+        },
+        {
+          "product_id": 8,
+          "name": "Gaming Mouse Pad",
+          "quantity": 2,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 17,
+          "name": "Coffee Maker",
+          "quantity": 2,
+          "unit_price": 99.99
+        },
+        {
+          "product_id": 13,
+          "name": "Travel Backpack",
+          "quantity": 3,
+          "unit_price": 49.99
+        }
+      ]
+    },
+    {
+      "id": 93,
+      "customer_id": 28,
+      "status": "placed",
+      "created_at": "2026-10-17T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 20,
+          "name": "Resistance Bands",
+          "quantity": 3,
+          "unit_price": 14.99
+        }
+      ]
+    },
+    {
+      "id": 94,
+      "customer_id": 7,
+      "status": "shipped",
+      "created_at": "2026-10-30T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 9,
+          "name": "Office Chair",
+          "quantity": 1,
+          "unit_price": 199.99
+        },
+        {
+          "product_id": 3,
+          "name": "USB-C Hub",
+          "quantity": 1,
+          "unit_price": 39.99
+        }
+      ]
+    },
+    {
+      "id": 95,
+      "customer_id": 12,
+      "status": "shipped",
+      "created_at": "2026-09-16T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 6,
+          "name": "Smart Watch",
+          "quantity": 1,
+          "unit_price": 149.99
+        }
+      ]
+    },
+    {
+      "id": 96,
+      "customer_id": 27,
+      "status": "shipped",
+      "created_at": "2026-09-29T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 10,
+          "name": "Standing Desk",
+          "quantity": 3,
+          "unit_price": 349.99
+        },
+        {
+          "product_id": 2,
+          "name": "Mechanical Keyboard",
+          "quantity": 2,
+          "unit_price": 89.99
+        },
+        {
+          "product_id": 8,
+          "name": "Gaming Mouse Pad",
+          "quantity": 3,
+          "unit_price": 19.99
+        },
+        {
+          "product_id": 20,
+          "name": "Resistance Bands",
+          "quantity": 2,
+          "unit_price": 14.99
+        }
+      ]
+    },
+    {
+      "id": 97,
+      "customer_id": 5,
+      "status": "returned",
+      "created_at": "2026-08-30T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 9,
+          "name": "Office Chair",
+          "quantity": 3,
+          "unit_price": 199.99
+        },
+        {
+          "product_id": 19,
+          "name": "Yoga Mat",
+          "quantity": 1,
+          "unit_price": 24.99
+        }
+      ]
+    },
+    {
+      "id": 98,
+      "customer_id": 28,
+      "status": "placed",
+      "created_at": "2026-11-11T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 5,
+          "name": "Bluetooth Headphones",
+          "quantity": 1,
+          "unit_price": 79.99
+        },
+        {
+          "product_id": 9,
+          "name": "Office Chair",
+          "quantity": 1,
+          "unit_price": 199.99
+        }
+      ]
+    },
+    {
+      "id": 99,
+      "customer_id": 4,
+      "status": "placed",
+      "created_at": "2026-11-04T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 20,
+          "name": "Resistance Bands",
+          "quantity": 2,
+          "unit_price": 14.99
+        },
+        {
+          "product_id": 19,
+          "name": "Yoga Mat",
+          "quantity": 1,
+          "unit_price": 24.99
+        },
+        {
+          "product_id": 10,
+          "name": "Standing Desk",
+          "quantity": 2,
+          "unit_price": 349.99
+        }
+      ]
+    },
+    {
+      "id": 100,
+      "customer_id": 45,
+      "status": "returned",
+      "created_at": "2026-10-18T06:49:53.363091+00:00",
+      "delivered_at": null,
+      "items": [
+        {
+          "product_id": 9,
+          "name": "Office Chair",
+          "quantity": 2,
+          "unit_price": 199.99
+        },
+        {
+          "product_id": 17,
+          "name": "Coffee Maker",
+          "quantity": 1,
+          "unit_price": 99.99
+        },
+        {
+          "product_id": 18,
+          "name": "Air Fryer",
+          "quantity": 3,
+          "unit_price": 129.99
+        },
+        {
+          "product_id": 16,
+          "name": "Denim Jeans",
+          "quantity": 1,
+          "unit_price": 59.99
+        }
+      ]
+    }
+  ],
+  "products": [
+    {
+      "id": 1,
+      "name": "Wireless Mouse",
+      "category": "Electronics",
+      "price": 25.99,
+      "final_sale": 0
+    },
+    {
+      "id": 2,
+      "name": "Mechanical Keyboard",
+      "category": "Electronics",
+      "price": 89.99,
+      "final_sale": 0
+    },
+    {
+      "id": 3,
+      "name": "USB-C Hub",
+      "category": "Electronics",
+      "price": 39.99,
+      "final_sale": 0
+    },
+    {
+      "id": 4,
+      "name": "Laptop Stand",
+      "category": "Accessories",
+      "price": 45.0,
+      "final_sale": 0
+    },
+    {
+      "id": 5,
+      "name": "Bluetooth Headphones",
+      "category": "Electronics",
+      "price": 79.99,
+      "final_sale": 0
+    },
+    {
+      "id": 6,
+      "name": "Smart Watch",
+      "category": "Electronics",
+      "price": 149.99,
+      "final_sale": 0
+    },
+    {
+      "id": 7,
+      "name": "Webcam HD",
+      "category": "Electronics",
+      "price": 59.99,
+      "final_sale": 0
+    },
+    {
+      "id": 8,
+      "name": "Gaming Mouse Pad",
+      "category": "Accessories",
+      "price": 19.99,
+      "final_sale": 1
+    },
+    {
+      "id": 9,
+      "name": "Office Chair",
+      "category": "Furniture",
+      "price": 199.99,
+      "final_sale": 0
+    },
+    {
+      "id": 10,
+      "name": "Standing Desk",
+      "category": "Furniture",
+      "price": 349.99,
+      "final_sale": 0
+    },
+    {
+      "id": 11,
+      "name": "Desk Lamp",
+      "category": "Furniture",
+      "price": 29.99,
+      "final_sale": 0
+    },
+    {
+      "id": 12,
+      "name": "Water Bottle",
+      "category": "Lifestyle",
+      "price": 15.99,
+      "final_sale": 1
+    },
+    {
+      "id": 13,
+      "name": "Travel Backpack",
+      "category": "Lifestyle",
+      "price": 49.99,
+      "final_sale": 0
+    },
+    {
+      "id": 14,
+      "name": "Running Shoes",
+      "category": "Fashion",
+      "price": 89.99,
+      "final_sale": 0
+    },
+    {
+      "id": 15,
+      "name": "Cotton T-Shirt",
+      "category": "Fashion",
+      "price": 19.99,
+      "final_sale": 1
+    },
+    {
+      "id": 16,
+      "name": "Denim Jeans",
+      "category": "Fashion",
+      "price": 59.99,
+      "final_sale": 0
+    },
+    {
+      "id": 17,
+      "name": "Coffee Maker",
+      "category": "Home Appliances",
+      "price": 99.99,
+      "final_sale": 0
+    },
+    {
+      "id": 18,
+      "name": "Air Fryer",
+      "category": "Home Appliances",
+      "price": 129.99,
+      "final_sale": 0
+    },
+    {
+      "id": 19,
+      "name": "Yoga Mat",
+      "category": "Fitness",
+      "price": 24.99,
+      "final_sale": 1
+    },
+    {
+      "id": 20,
+      "name": "Resistance Bands",
+      "category": "Fitness",
+      "price": 14.99,
+      "final_sale": 0
+    }
+  ]
+}

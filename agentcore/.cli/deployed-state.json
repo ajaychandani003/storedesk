@@ -1,0 +1,10 @@
+{
+  "targets": {
+    "default": {
+      "stackArn": "arn:aws:cloudformation:ap-southeast-2:480749289257:stack/AgentCore-StoreDeskAgentCore-default/a56cf380-f630-11f1-a298-0afff4131507",
+      "resources": {
+        "credentials": {}
+      }
+    }
+  }
+}

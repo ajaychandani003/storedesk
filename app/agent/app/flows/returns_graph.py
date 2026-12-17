@@ -7,7 +7,7 @@ from strands import Agent, AgentSkills, tool
 from strands.models import BedrockModel
 from strands.multiagent import GraphBuilder
 from strands.multiagent.graph import GraphState
-from strands.tools.mcp import MCPClient
+from app.agent_mcp import gateway_mcp_client, get_gateway_tools
 
 from app.agent_mcp import (
     AWS_REGION,
@@ -435,12 +435,16 @@ def build_returns_graph(
 def run_returns_graph(
     customer_request: str,
     *,
+    authorization: str | None = None,
     eligibility_tools=None,
     model_factory: Callable[[], object] | None = None,
 ):
     if eligibility_tools is None:
-        with MCPClient(url=MCP_ENDPOINT) as mcp_client:
-            available_tools = mcp_client.list_tools_sync()
+        if not authorization:
+            raise PermissionError("Gateway authorization is missing.")
+
+        with gateway_mcp_client(authorization) as mcp_client:
+            available_tools = get_gateway_tools(mcp_client)
 
             eligibility_tools = [
                 item for item in available_tools

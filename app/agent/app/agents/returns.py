@@ -179,57 +179,63 @@ Return only the required JSON object.
 
 
 
-@tool
-def returns_specialist(request: str) -> str:
-    """
-    Handles customer requests about return eligibility, returns,
-    refunds, return fees, refund timelines, damaged or incorrect
-    products, defective products, and exchange policies.
-    """
-    print("\n[Returns] Using returns workflow graph...")
+def create_returns_specialist(authorization: str):
+    @tool
+    def returns_specialist(request: str) -> str:
+        """
+        Handles customer requests about return eligibility, returns,
+        refunds, return fees, refund timelines, damaged or incorrect
+        products, defective products, and exchange policies.
+        """
+        print("\n[Returns] Using returns workflow graph...")
 
-    graph_result, eligibility_result = run_returns_graph(request)
-    print("\n[DEBUG] Structured Eligibility Result:")
-    print(eligibility_result)
+        graph_result, eligibility_result = run_returns_graph(
+            request,
+            authorization=authorization,
+        )
+        print("\n[DEBUG] Structured Eligibility Result:")
+        print(eligibility_result)
 
-    if graph_result.status.value != "completed":
-        raise RuntimeError(
-            f"Returns graph execution failed. "
-            f"Status: {graph_result.status.value}, "
-            f"Failed nodes: {graph_result.failed_nodes}, "
-            f"Interrupted nodes: {graph_result.interrupted_nodes}"
+        if graph_result.status.value != "completed":
+            raise RuntimeError(
+                f"Returns graph execution failed. "
+                f"Status: {graph_result.status.value}, "
+                f"Failed nodes: {graph_result.failed_nodes}, "
+                f"Interrupted nodes: {graph_result.interrupted_nodes}"
+            )
+
+        if not graph_result.execution_order:
+            raise RuntimeError("Returns graph did not execute any nodes")
+
+        final_node = graph_result.execution_order[-1]
+
+        if final_node.result is None:
+            raise RuntimeError(
+                f"Returns graph node '{final_node.node_id}' has no result"
+            )
+
+        specialist_draft = str(final_node.result.result)
+
+        print("\n[Returns] Specialist Draft:")
+        print(specialist_draft)
+        # Verify the specialist's draft against the official policy.
+        print("\n[Policy Checker] Reviewing specialist draft...")
+
+        review = run_policy_checker(
+            request=request,
+            specialist_draft=specialist_draft,
+            eligibility_result=(
+                json.dumps(eligibility_result, ensure_ascii=False)
+                if eligibility_result is not None
+                else None
+            )
         )
 
-    if not graph_result.execution_order:
-        raise RuntimeError("Returns graph did not execute any nodes")
+        print(f"[Policy Checker] Status: {review.status}")
+        print(f"[Policy Checker] Issues: {review.issues}")
+        print("[Policy Checker] Review completed.")
 
-    final_node = graph_result.execution_order[-1]
+        return review.corrected_response
 
-    if final_node.result is None:
-        raise RuntimeError(
-            f"Returns graph node '{final_node.node_id}' has no result"
-        )
 
-    specialist_draft = str(final_node.result.result)
-
-    print("\n[Returns] Specialist Draft:")
-    print(specialist_draft)
-    # Verify the specialist's draft against the official policy.
-    print("\n[Policy Checker] Reviewing specialist draft...")
-
-    review = run_policy_checker(
-        request=request,
-        specialist_draft=specialist_draft,
-        eligibility_result=(
-            json.dumps(eligibility_result, ensure_ascii=False)
-            if eligibility_result is not None
-            else None
-        )
-    )
-
-    print(f"[Policy Checker] Status: {review.status}")
-    print(f"[Policy Checker] Issues: {review.issues}")
-    print("[Policy Checker] Review completed.")
-
-    return review.corrected_response
-
+    return returns_specialist

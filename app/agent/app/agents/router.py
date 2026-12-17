@@ -7,9 +7,9 @@ from strands.models import BedrockModel
 from strands.session import FileSessionManager
 from app.prompt_manager import load_router_system_prompt
 from app.agent_mcp import AWS_REGION, PRIMARY_MODEL_ID, create_bedrock_model
-from app.agents.orders import orders_specialist
-from app.agents.returns import returns_specialist
-from app.agents.product import product_specialist
+from app.agents.orders import create_orders_specialist
+from app.agents.returns import create_returns_specialist
+from app.agents.product import create_product_specialist
 from app.observability import (
     StoreDeskObservabilityHook,
     configure_observability,
@@ -138,8 +138,16 @@ def create_router(
     session_id: str | None = None,
     storage_dir: str | Path | None = None,
     callback_handler: Callable[..., Any] | None = None,
+    authorization: str | None = None,
 ):
     configure_observability()
+    if not authorization:
+        raise PermissionError('Gateway authorization is required.')
+    specialist_tools = [
+        create_orders_specialist(authorization),
+        create_returns_specialist(authorization),
+        create_product_specialist(authorization),
+    ]
 
     model = create_bedrock_model(
         model_id=ROUTER_MODEL_ID,
@@ -159,11 +167,7 @@ def create_router(
     router = Agent(
         name="router",
         model=model,
-        tools=[
-            orders_specialist,
-            returns_specialist,
-            product_specialist
-        ],
+        tools=specialist_tools,
         system_prompt=router_system_prompt,
         session_manager=session_manager,
         hooks=[StoreDeskObservabilityHook()],
@@ -181,6 +185,7 @@ def run_router(
     storage_dir: str | Path | None = None,
     callback_handler: Callable[..., Any] | None = None,
     quiet: bool = False,
+    authorization: str | None = None,
 ):
     configure_observability()
     if router is None:
@@ -190,6 +195,7 @@ def run_router(
             session_id=session_id,
             storage_dir=storage_dir,
             callback_handler=callback_handler,
+            authorization=authorization,
         )
 
     if not quiet:
