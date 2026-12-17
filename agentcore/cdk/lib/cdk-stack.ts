@@ -68,5 +68,22 @@ export class AgentCoreStack extends Stack {
         ],
       }),
     );
+
+    // Permission 3: Use AgentCore Code Interpreter
+    this.application.runtime('agent').addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: [
+          'bedrock-agentcore:StartCodeInterpreterSession',
+          'bedrock-agentcore:StopCodeInterpreterSession',
+          'bedrock-agentcore:GetCodeInterpreterSession',
+          'bedrock-agentcore:ListCodeInterpreterSessions',
+          'bedrock-agentcore:InvokeCodeInterpreter',
+        ],
+        resources: [
+          'arn:aws:bedrock-agentcore:ap-southeast-2:aws:code-interpreter/*',
+          'arn:aws:bedrock-agentcore:ap-southeast-2:480749289257:code-interpreter/*',
+        ],
+      }),
+    );
   }
 }

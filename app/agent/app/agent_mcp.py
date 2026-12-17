@@ -153,7 +153,9 @@ if __name__ == "__main__":
     print(result)
 
 
+import json
 from contextlib import contextmanager
+import httpx
 from mcp.client.streamable_http import streamablehttp_client
 from strands.tools.mcp import MCPClient, MCPAgentTool
 
@@ -161,6 +163,65 @@ GATEWAY_URL = (
     "https://sdesk-gateway-afgjdo2nhz.gateway.bedrock-agentcore."
     "ap-southeast-2.amazonaws.com/mcp"
 )
+GATEWAY_TOOL_PREFIX = "sdesk-tools___"
+_gateway_http_client = httpx.Client(timeout=30.0)
+
+
+def call_gateway_tool(
+    authorization: str,
+    tool_name: str,
+    arguments: dict | None = None,
+):
+    """Invoke a Gateway MCP tool directly via JSON-RPC over HTTP, avoiding session/tools-list overhead."""
+    if not authorization:
+        raise PermissionError("Gateway authorization is required.")
+
+    qualified_name = (
+        tool_name
+        if "___" in tool_name
+        else f"{GATEWAY_TOOL_PREFIX}{tool_name}"
+    )
+    payload = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {
+            "name": qualified_name,
+            "arguments": arguments or {},
+        },
+    }
+    response = _gateway_http_client.post(
+        GATEWAY_URL,
+        json=payload,
+        headers={
+            "Authorization": authorization,
+            "Accept": "application/json, text/event-stream",
+            "Content-Type": "application/json",
+        },
+    )
+    response.raise_for_status()
+    data = response.json()
+    if "error" in data:
+        raise RuntimeError(f"Gateway MCP error: {data['error']}")
+
+    result = data.get("result", {})
+    if result.get("isError"):
+        raise RuntimeError(f"Gateway tool error: {result}")
+
+    content = result.get("content", [])
+    text_parts = [
+        item.get("text", "")
+        for item in content
+        if isinstance(item, dict) and item.get("type") == "text"
+    ]
+    raw_text = "\n".join(part for part in text_parts if part).strip()
+    if not raw_text:
+        return result
+    try:
+        return json.loads(raw_text)
+    except json.JSONDecodeError:
+        return raw_text
+
 
 @contextmanager
 def gateway_mcp_client(authorization: str):

@@ -1,4 +1,5 @@
 import json
+import re
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -179,6 +180,47 @@ Return only the required JSON object.
 
 
 
+def _passes_fast_policy_check(
+    draft: str,
+    eligibility_result: dict | None,
+) -> bool:
+    """Fast deterministic compliance check to avoid an extra LLM call on clean drafts."""
+    cleaned = (draft or "").strip()
+    if not cleaned:
+        return False
+    lower = cleaned.lower()
+
+    if "<thinking>" in lower or "</thinking>" in lower:
+        return False
+
+    forbidden_phrases = (
+        "preliminarily approved",
+        "confirmed storedesk fulfillment error",
+        "refund has been approved",
+        "refund is approved",
+        "return has been approved",
+        "guaranteed refund",
+    )
+    if any(phrase in lower for phrase in forbidden_phrases):
+        return False
+
+    status = (eligibility_result or {}).get("status")
+    if status == "ELIGIBLE":
+        if "mock-labels" not in lower or "inspection" not in lower:
+            return False
+    elif status in ("NOT_ELIGIBLE", "DAMAGED"):
+        if "mock-labels" in lower:
+            return False
+
+    if status == "DAMAGED":
+        has_seven_days = bool(re.search(r"\b(?:7|seven)\s*(?:calendar\s*)?days?\b", lower))
+        has_human_review = "human" in lower or "review" in lower or "support" in lower
+        if not (has_seven_days and has_human_review):
+            return False
+
+    return True
+
+
 def create_returns_specialist(authorization: str):
     @tool
     def returns_specialist(request: str) -> str:
@@ -214,11 +256,16 @@ def create_returns_specialist(authorization: str):
                 f"Returns graph node '{final_node.node_id}' has no result"
             )
 
-        specialist_draft = str(final_node.result.result)
+        specialist_draft = str(final_node.result.result).strip()
 
         print("\n[Returns] Specialist Draft:")
         print(specialist_draft)
-        # Verify the specialist's draft against the official policy.
+
+        if _passes_fast_policy_check(specialist_draft, eligibility_result):
+            print("[Policy Checker] Fast deterministic check passed.")
+            return specialist_draft
+
+        # Fallback to LLM policy checker when deterministic rules flag an issue.
         print("\n[Policy Checker] Reviewing specialist draft...")
 
         review = run_policy_checker(

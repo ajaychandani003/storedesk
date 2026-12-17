@@ -3,14 +3,31 @@ from app.prompt_manager import load_orders_system_prompt
 from app.agent_mcp import (
     AWS_REGION,
     FAST_MODEL_ID,
+    call_gateway_tool,
     create_bedrock_model,
-    gateway_mcp_client,
-    get_gateway_tools,
 )
 from app.observability import StoreDeskObservabilityHook
 
 
 def create_orders_specialist(authorization: str):
+    @tool
+    def get_order(order_id: str):
+        """Get an order belonging to the authenticated customer."""
+        return call_gateway_tool(
+            authorization,
+            "get_order",
+            {"order_id": str(order_id)},
+        )
+
+    @tool
+    def list_customer_orders():
+        """List orders belonging to the authenticated customer."""
+        return call_gateway_tool(
+            authorization,
+            "list_customer_orders",
+            {},
+        )
+
     @tool
     def orders_specialist(request: str) -> str:
         """
@@ -29,29 +46,16 @@ def create_orders_specialist(authorization: str):
             region_name=AWS_REGION,
         )
 
-        with gateway_mcp_client(authorization) as mcp_client:
-            available_tools = get_gateway_tools(mcp_client)
+        agent = Agent(
+            name="orders_specialist",
+            model=model,
+            tools=[get_order, list_customer_orders],
+            system_prompt=load_orders_system_prompt(),
+            hooks=[StoreDeskObservabilityHook()],
+            callback_handler=None,
+        )
 
-            allowed_tool_names = {
-                "get_order",
-                "list_customer_orders",
-            }
-
-            orders_tools = [
-                item for item in available_tools
-                if item.tool_name in allowed_tool_names
-            ]
-
-            agent = Agent(
-                name="orders_specialist",
-                model=model,
-                tools=orders_tools,
-                system_prompt=load_orders_system_prompt(),
-                hooks=[StoreDeskObservabilityHook()],
-                callback_handler=None,
-            )
-
-            result = agent(request)
-            return str(result)
+        result = agent(request)
+        return str(result)
 
     return orders_specialist

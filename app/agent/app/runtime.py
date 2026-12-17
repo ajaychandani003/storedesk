@@ -23,6 +23,7 @@ SESSION_STORAGE_DIR = (
 )
 
 from app.agents.router import run_router
+from app.gateway_auth import is_staff_caller
 
 
 app = BedrockAgentCoreApp()
@@ -257,13 +258,41 @@ def invoke_storedesk(
     print(f"[Runtime] Processing session: {session_id}")
 
     request_headers = getattr(context, "request_headers", {}) or {}
-    authorization = (
+
+    header_authorization = (
         request_headers.get("Authorization")
         or request_headers.get("authorization")
     )
 
+    authorization = (
+        header_authorization
+        or payload.get("gateway_authorization")
+    )
+
     if not authorization:
         raise PermissionError("Gateway Authorization header is missing.")
+
+    if not isinstance(authorization, str):
+        raise ValueError("Gateway authorization must be a string.")
+
+    authorization = authorization.strip()
+
+    if not authorization.startswith("Bearer "):
+        authorization = f"Bearer {authorization}"
+
+    csv_data = payload.get("csv_data")
+    if csv_data is not None and not isinstance(csv_data, str):
+        raise ValueError("'csv_data' must be a string.")
+
+    # Only trust the edge-validated Authorization header for staff group checks.
+    allow_insights = is_staff_caller(header_authorization)
+
+    if csv_data is not None and not allow_insights:
+        raise PermissionError(
+            "Access denied: only callers in the 'staff' Cognito group can run insights analysis."
+        )
+
+    charts: list[dict] = []
 
     reply = run_router(
         user_message=router_input,
@@ -271,6 +300,9 @@ def invoke_storedesk(
         storage_dir=SESSION_STORAGE_DIR,
         quiet=True,
         authorization=authorization,
+        include_insights=allow_insights,
+        csv_data=csv_data,
+        chart_collector=charts,
     )
 
     if actor_id:
@@ -284,9 +316,12 @@ def invoke_storedesk(
         except Exception as exc:
             print(f"[Memory] Failed to save conversation: {exc}")
 
-    return {
+    response_payload: dict = {
         "reply": reply,
     }
+    if charts:
+        response_payload["charts"] = charts
+    return response_payload
 
 
 if __name__ == "__main__":

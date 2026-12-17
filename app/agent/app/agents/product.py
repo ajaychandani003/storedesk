@@ -5,15 +5,30 @@ from app.prompt_manager import load_product_system_prompt
 from app.agent_mcp import (
     AWS_REGION,
     FAST_MODEL_ID,
+    call_gateway_tool,
     create_bedrock_model,
-    gateway_mcp_client,
-    get_gateway_tools,
 )
 from strands_tools import calculator
 from app.observability import StoreDeskObservabilityHook
 
 
 def create_product_specialist(authorization: str):
+    @tool
+    def search_products(
+        query: str | None = None,
+        limit: int | None = None,
+        category: str | None = None,
+    ):
+        """Search the store product catalogue."""
+        args = {}
+        if query is not None:
+            args["query"] = query
+        if limit is not None:
+            args["limit"] = limit
+        if category is not None:
+            args["category"] = category
+        return call_gateway_tool(authorization, "search_products", args)
+
     @tool
     def product_specialist(request: str) -> str:
         """
@@ -33,36 +48,25 @@ def create_product_specialist(authorization: str):
             region_name=AWS_REGION,
         )
 
-        with gateway_mcp_client(authorization) as mcp_client:
-            available_tools = get_gateway_tools(mcp_client)
-
-            allowed_tool_names = {"search_products"}
-            product_tools = [
-                item for item in available_tools
-                if item.tool_name in allowed_tool_names
-            ]
-
-            product_tools.append(calculator.calculator)
-
-            agent = Agent(
-                name="product_specialist",
-                model=model,
-                tools=product_tools,
-                system_prompt=load_product_system_prompt(),
-                plugins=[
-                    AgentSkills(
-                        skills=str(
-                            Path(__file__).resolve().parents[2]
-                            / "skills"
-                            / "brand-voice"
-                        )
+        agent = Agent(
+            name="product_specialist",
+            model=model,
+            tools=[search_products, calculator.calculator],
+            system_prompt=load_product_system_prompt(),
+            plugins=[
+                AgentSkills(
+                    skills=str(
+                        Path(__file__).resolve().parents[2]
+                        / "skills"
+                        / "brand-voice"
                     )
-                ],
-                hooks=[StoreDeskObservabilityHook()],
-                callback_handler=None,
-            )
+                )
+            ],
+            hooks=[StoreDeskObservabilityHook()],
+            callback_handler=None,
+        )
 
-            result = agent(request)
-            return str(result)
+        result = agent(request)
+        return str(result)
 
     return product_specialist

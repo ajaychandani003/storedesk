@@ -7,6 +7,7 @@ from strands.models import BedrockModel
 from strands.session import FileSessionManager
 from app.prompt_manager import load_router_system_prompt
 from app.agent_mcp import AWS_REGION, PRIMARY_MODEL_ID, create_bedrock_model
+from app.agents.insights import create_insights_specialist
 from app.agents.orders import create_orders_specialist
 from app.agents.returns import create_returns_specialist
 from app.agents.product import create_product_specialist
@@ -139,6 +140,10 @@ def create_router(
     storage_dir: str | Path | None = None,
     callback_handler: Callable[..., Any] | None = None,
     authorization: str | None = None,
+    *,
+    include_insights: bool = False,
+    csv_data: str | None = None,
+    chart_collector: list[dict[str, Any]] | None = None,
 ):
     configure_observability()
     if not authorization:
@@ -148,6 +153,13 @@ def create_router(
         create_returns_specialist(authorization),
         create_product_specialist(authorization),
     ]
+    if include_insights:
+        specialist_tools.append(
+            create_insights_specialist(
+                csv_data=csv_data,
+                chart_collector=chart_collector,
+            )
+        )
 
     model = create_bedrock_model(
         model_id=ROUTER_MODEL_ID,
@@ -164,6 +176,14 @@ def create_router(
             storage_dir=str(resolved_dir)
         )
     router_system_prompt = load_router_system_prompt()
+    if include_insights:
+        router_system_prompt += (
+            "\n\n4. insights_agent (STAFF ONLY):\n"
+            "   Handles operational CSV analysis, return-reason aggregations,\n"
+            "   trends over time (e.g. last month), and generating charts via\n"
+            "   Code Interpreter. Delegate all CSV analytics and chart requests\n"
+            "   to insights_agent and preserve its verified numbers and chart confirmation."
+        )
     router = Agent(
         name="router",
         model=model,
@@ -186,6 +206,10 @@ def run_router(
     callback_handler: Callable[..., Any] | None = None,
     quiet: bool = False,
     authorization: str | None = None,
+    *,
+    include_insights: bool = False,
+    csv_data: str | None = None,
+    chart_collector: list[dict[str, Any]] | None = None,
 ):
     configure_observability()
     if router is None:
@@ -196,6 +220,9 @@ def run_router(
             storage_dir=storage_dir,
             callback_handler=callback_handler,
             authorization=authorization,
+            include_insights=include_insights,
+            csv_data=csv_data,
+            chart_collector=chart_collector,
         )
 
     if not quiet:

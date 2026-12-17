@@ -1,13 +1,15 @@
+import json
 import re
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Literal
+from typing import Any, Callable, Literal
 from pydantic import BaseModel, Field
 from app.flows.refund_tools import calculate_order_refund
 from strands import Agent, AgentSkills, tool
 from strands.models import BedrockModel
 from strands.multiagent import GraphBuilder
 from strands.multiagent.graph import GraphState
-from app.agent_mcp import gateway_mcp_client, get_gateway_tools
+from app.agent_mcp import call_gateway_tool
 
 from app.agent_mcp import (
     AWS_REGION,
@@ -432,6 +434,139 @@ def build_returns_graph(
     return builder.build()
 
 
+_ORDER_ID_PATTERN = re.compile(
+    r"\border\s*(?:number|no\.?|#)?\s*[:#-]?\s*(\d+)\b",
+    re.IGNORECASE,
+)
+_NEGATED_DAMAGE_PATTERN = re.compile(
+    r"\b(?:not|no|never|without|neither)\s+(?:be\s+|been\s+|arrive[ds]?\s+)?"
+    r"(?:damaged|broken|defective|faulty|cracked|wrong\s+item|incorrect\s+item)\b",
+    re.IGNORECASE,
+)
+_AFFIRMATIVE_DAMAGE_PATTERN = re.compile(
+    r"\b(?:damaged|broken|defective|faulty|cracked|wrong\s+item|incorrect\s+item)\b",
+    re.IGNORECASE,
+)
+
+
+@dataclass
+class _FastStatus:
+    value: str = "completed"
+
+
+@dataclass
+class _FastNodeOutput:
+    result: Any
+
+
+@dataclass
+class _FastNodeExecution:
+    node_id: str
+    result: _FastNodeOutput
+
+
+@dataclass
+class _FastGraphResult:
+    status: _FastStatus
+    execution_order: list[_FastNodeExecution]
+    failed_nodes: list[str]
+    interrupted_nodes: list[str]
+
+
+def _classify_fast_path(
+    customer_request: str,
+    authorization: str,
+) -> EligibilityResult | None:
+    """
+    Deterministically resolve clear eligibility branches in 0 LLM calls so
+    returns_specialist only invokes a single generation node. Returns None to
+    fall back to the full Strands Graph when phrasing is ambiguous.
+    """
+    text = customer_request or ""
+    order_ids = _ORDER_ID_PATTERN.findall(text)
+    if len(set(order_ids)) > 1:
+        return None
+
+    has_negated_damage = bool(_NEGATED_DAMAGE_PATTERN.search(text))
+    cleaned_for_damage = _NEGATED_DAMAGE_PATTERN.sub(" ", text)
+    has_affirmative_damage = bool(_AFFIRMATIVE_DAMAGE_PATTERN.search(cleaned_for_damage))
+
+    # Ambiguous damage phrasing: let the full eligibility agent decide.
+    if has_negated_damage and has_affirmative_damage:
+        return None
+
+    order_id = order_ids[0] if order_ids else None
+
+    if has_affirmative_damage:
+        return EligibilityResult(
+            status="DAMAGED",
+            reason="Customer reported a damaged or incorrect item; human review required.",
+            order_id=order_id,
+        )
+
+    if order_id is not None:
+        raw = call_gateway_tool(
+            authorization,
+            "check_return_eligibility",
+            {"order_id": order_id},
+        )
+        if isinstance(raw, str):
+            try:
+                raw = json.loads(raw)
+            except json.JSONDecodeError:
+                return None
+        if not isinstance(raw, dict):
+            return None
+        eligible = bool(raw.get("eligible", False))
+        reason = str(raw.get("reason") or "Checked order eligibility.")
+        return EligibilityResult(
+            status="ELIGIBLE" if eligible else "NOT_ELIGIBLE",
+            reason=reason,
+            order_id=order_id,
+        )
+
+    return EligibilityResult(
+        status="NOT_ELIGIBLE",
+        reason="General return policy inquiry (no order ID provided).",
+        order_id=None,
+    )
+
+
+def _run_branch_node(
+    customer_request: str,
+    eligibility: EligibilityResult,
+    model_factory: Callable[[], object] | None = None,
+) -> _FastGraphResult:
+    if eligibility.status == "ELIGIBLE":
+        node_id = "create_return_label"
+        agent = create_return_label_agent(model_factory=model_factory)
+    elif eligibility.status == "DAMAGED":
+        node_id = "escalate_to_human"
+        agent = create_escalation_agent(model_factory=model_factory)
+    else:
+        node_id = "explain_policy"
+        agent = create_policy_agent(model_factory=model_factory)
+
+    node_prompt = (
+        f"Original Task: {customer_request}\n"
+        "Inputs from previous nodes:\n"
+        "From check_eligibility:\n"
+        f"  - Agent: {eligibility.model_dump_json()}"
+    )
+    agent_result = agent(node_prompt)
+    return _FastGraphResult(
+        status=_FastStatus("completed"),
+        execution_order=[
+            _FastNodeExecution(
+                node_id=node_id,
+                result=_FastNodeOutput(result=agent_result),
+            )
+        ],
+        failed_nodes=[],
+        interrupted_nodes=[],
+    )
+
+
 def run_returns_graph(
     customer_request: str,
     *,
@@ -443,19 +578,30 @@ def run_returns_graph(
         if not authorization:
             raise PermissionError("Gateway authorization is missing.")
 
-        with gateway_mcp_client(authorization) as mcp_client:
-            available_tools = get_gateway_tools(mcp_client)
+        if model_factory is None:
+            fast_eligibility = _classify_fast_path(customer_request, authorization)
+            if fast_eligibility is not None:
+                fast_result = _run_branch_node(
+                    customer_request,
+                    fast_eligibility,
+                    model_factory=None,
+                )
+                return fast_result, fast_eligibility.model_dump()
 
-            eligibility_tools = [
-                item for item in available_tools
-                if item.tool_name == "check_return_eligibility"
-            ]
-
-            graph = build_returns_graph(
-                eligibility_tools,
-                model_factory=model_factory,
+        @tool
+        def check_return_eligibility(order_id: str):
+            """Check whether an authenticated customer's order is eligible for return."""
+            return call_gateway_tool(
+                authorization,
+                "check_return_eligibility",
+                {"order_id": str(order_id)},
             )
-            result = graph(customer_request)
+
+        graph = build_returns_graph(
+            [check_return_eligibility],
+            model_factory=model_factory,
+        )
+        result = graph(customer_request)
     else:
         graph = build_returns_graph(
             eligibility_tools,
