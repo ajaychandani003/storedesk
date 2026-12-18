@@ -4,7 +4,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Literal
 from pydantic import BaseModel, Field
-from app.flows.refund_tools import calculate_order_refund
 from strands import Agent, AgentSkills, tool
 from strands.models import BedrockModel
 from strands.multiagent import GraphBuilder
@@ -174,17 +173,82 @@ of words such as damaged, broken, defective, or faulty.
 # Node 2: Create return label (mock)
 # --------------------------------------------------
 
+def _build_gateway_return_label_tools(authorization: str):
+    """Wrap mock return label and refund calculator tools to invoke StoreDesk Gateway."""
+
+    @tool
+    def create_mock_return_label(order_id: str = "unknown") -> dict:
+        """Create a mock return shipping label via the StoreDesk Gateway."""
+        return call_gateway_tool(
+            authorization,
+            "create_mock_return_label",
+            {"order_id": str(order_id)},
+        )
+
+    @tool
+    def calculate_order_refund(
+        order_id: str,
+        returned_items: list[dict] | None = None,
+        returned_item_name: str | None = None,
+        returned_quantity: int | None = None,
+        discount_total: float = 0.0,
+        shipping_amount: float = 0.0,
+        faulty: bool = False,
+    ) -> dict:
+        """
+        Calculate the exact refund amount for an order via the StoreDesk Gateway.
+        For a full-order return, omit returned_items (or pass returned_item_name="ALL").
+        For a partial return, pass returned_items=[{"product_id": int, "quantity": int}] or returned_item_name.
+        """
+        args: dict = {
+            "order_id": str(order_id),
+            "discount_total": float(discount_total or 0.0),
+            "shipping_amount": float(shipping_amount or 0.0),
+            "faulty": bool(faulty),
+        }
+        if returned_items:
+            is_all = any(
+                isinstance(item, dict)
+                and (
+                    str(item.get("name", "")).strip().lower() in {"all", "full", "*"}
+                    or str(item.get("product_id", "")).strip().lower() in {"all", "full", "*"}
+                )
+                for item in returned_items
+            )
+            if not is_all:
+                args["returned_items"] = returned_items
+        elif returned_item_name and str(returned_item_name).strip().lower() not in {"all", "full", "*"}:
+            entry: dict = {"name": str(returned_item_name).strip()}
+            if returned_quantity is not None:
+                entry["quantity"] = int(returned_quantity)
+            args["returned_items"] = [entry]
+        return call_gateway_tool(
+            authorization,
+            "calculate_order_refund",
+            args,
+        )
+
+    return [create_mock_return_label, calculate_order_refund]
+
+
 def create_return_label_agent(
     model_factory: Callable[[], object] | None = None,
+    authorization: str | None = None,
 ):
     factory = model_factory or create_model
+    if authorization:
+        label_tools = _build_gateway_return_label_tools(authorization)
+    else:
+        from app.flows.refund_tools import calculate_order_refund
+
+        label_tools = [
+            create_mock_return_label,
+            calculate_order_refund,
+        ]
     return Agent(
         name="create_return_label",
         model=factory(),
-        tools=[
-            create_mock_return_label,
-            calculate_order_refund,
-        ],
+        tools=label_tools,
         plugins=[
             create_skills_plugin(
                 "refund-calc",
@@ -224,10 +288,10 @@ Your responsibilities:
 
 REFUND CALCULATION RULES:
 
-- Whenever a customer asks for a refund amount, use
-  calculate_order_refund.
+- Whenever a customer asks for a refund amount, ALWAYS call
+  calculate_order_refund yourself (never ask the customer to call any tool).
 - Never estimate or calculate refund amounts manually.
-- For a full return, call the tool with returned_item_name="ALL".
+- For a full return, call calculate_order_refund(order_id=...) with returned_item_name="ALL".
 - For a partial return, provide the exact product name and returned quantity.
 - Use the exact refund_total returned by the calculator.
 - Explain the returned item subtotal, discount share, return fee,
@@ -384,6 +448,7 @@ def is_damaged(state: GraphState) -> bool:
 def build_returns_graph(
     eligibility_tools,
     model_factory: Callable[[], object] | None = None,
+    authorization: str | None = None,
 ):
     builder = GraphBuilder()
 
@@ -397,7 +462,10 @@ def build_returns_graph(
     )
 
     builder.add_node(
-        create_return_label_agent(model_factory=model_factory),
+        create_return_label_agent(
+            model_factory=model_factory,
+            authorization=authorization,
+        ),
         node_id="create_return_label",
     )
 
@@ -536,10 +604,14 @@ def _run_branch_node(
     customer_request: str,
     eligibility: EligibilityResult,
     model_factory: Callable[[], object] | None = None,
+    authorization: str | None = None,
 ) -> _FastGraphResult:
     if eligibility.status == "ELIGIBLE":
         node_id = "create_return_label"
-        agent = create_return_label_agent(model_factory=model_factory)
+        agent = create_return_label_agent(
+            model_factory=model_factory,
+            authorization=authorization,
+        )
     elif eligibility.status == "DAMAGED":
         node_id = "escalate_to_human"
         agent = create_escalation_agent(model_factory=model_factory)
@@ -585,6 +657,7 @@ def run_returns_graph(
                     customer_request,
                     fast_eligibility,
                     model_factory=None,
+                    authorization=authorization,
                 )
                 return fast_result, fast_eligibility.model_dump()
 
@@ -600,6 +673,7 @@ def run_returns_graph(
         graph = build_returns_graph(
             [check_return_eligibility],
             model_factory=model_factory,
+            authorization=authorization,
         )
         result = graph(customer_request)
     else:

@@ -1,0 +1,797 @@
+{
+  "timestamp_utc": "2026-12-18T10:33:17.494264+00:00",
+  "runtime_arn": "arn:aws:bedrock-agentcore:ap-southeast-2:480749289257:runtime/StoreDeskAgentCore_default_agent-CL62DVBVQv",
+  "conversations_25": {
+    "total": 25,
+    "passed": 25,
+    "isolation_passed": true,
+    "isolation_reply": "I couldn't find an order with ID 42. Please verify the order ID and try again. If you believe there is an error, please let me know.",
+    "results": [
+      {
+        "id": "T01",
+        "customer": "customer13@example.com",
+        "session_id": "chk25-t01-55eb4cafa17e491d86cb03573fe2b238",
+        "passed": true,
+        "elapsed_seconds": 13.78,
+        "issues": [],
+        "reply": "The current status of your order 42 remains \"placed.\" It was created on September 28, 2026, and includes the following items:\n\n1. 1x Standing Desk at $349.99\n2. 3x Gaming Mouse Pad at $19.99 each (final sale)\n3. 1x Yoga Mat at $24.99 (final sale)\n\nThe order has not been delivered yet, as the delivery date is currently unavailable. If you have any further questions or need additional assistance, please let me know."
+      },
+      {
+        "id": "T02",
+        "customer": "customer13@example.com",
+        "session_id": "chk25-t02-15a0b28717a64ad7b311d57a4af3704a",
+        "passed": true,
+        "elapsed_seconds": 14.634,
+        "issues": [],
+        "reply": "Here are the details for your order 42:\n\n- **Order ID:** 42\n- **Order Status:** Placed\n- **Ordered On:** September 28, 2026\n\n**Products Purchased:**\n- **Standing Desk** (1 unit, $349.99 each)\n- **Gaming Mouse Pad** (3 units, $19.99 each, final sale)\n- **Yoga Mat** (1 unit, $24.99 each, final sale)\n\nThe order has not yet been delivered. If you have any further questions or concerns, please let me know."
+      },
+      {
+        "id": "T03",
+        "customer": "customer13@example.com",
+        "session_id": "chk25-t03-731f356488bd4f0b963136cef390662c",
+        "passed": true,
+        "elapsed_seconds": 13.644,
+        "issues": [],
+        "reply": "Here is your latest order history for the account associated with {EMAIL}:\n\n- **Order ID:** 42\n  - **Status:** Placed\n  - **Date:** September 28, 2026\n  - **Items:**\n    - Standing Desk (1 unit at $349.99 each)\n    - Gaming Mouse Pad (3 units at $19.99 each)\n    - Yoga Mat (1 unit at $24.99 each)\n\nIf you need further assistance, please let me know."
+      },
+      {
+        "id": "T04",
+        "customer": "customer2@example.com",
+        "session_id": "chk25-t04-d79f60a09c3e400ca37b376963ffaf09",
+        "passed": true,
+        "elapsed_seconds": 12.836,
+        "issues": [],
+        "reply": "I'm sorry, but I couldn't find an order with the ID 9999. Could you please verify the order ID and try again? If the order was recently placed, it might still be processing. If you're still having issues, please let me know."
+      },
+      {
+        "id": "T05",
+        "customer": "customer20@example.com",
+        "session_id": "chk25-t05-63ca8983aaa1486f8f23b8ffccdd2003",
+        "passed": true,
+        "elapsed_seconds": 16.811,
+        "issues": [],
+        "reply": "Dear Customer,\n\nThank you for reaching out regarding your return request for order 87.\n\n**Return Request Summary:**\n- **Order ID:** 87\n- **Mock Return Label URL:** [Return Label](https://storedesk.example.com/mock-labels/return-87.pdf)\n\n**Return Conditions:**\n- The product must be unused and in its original condition, with original packaging, accessories, manuals, and tags where applicable.\n- A standard $5 return fee applies per approved return request (deducted from the refund; waived for confirmed StoreDesk errors or defects).\n- Preliminary eligibility and the mock return label are subject to inspection upon receipt and do not guarantee final return or refund approval.\n\n**Next Steps:**\nPlease follow the return instructions provided in the mock label to ship your product back to us. Once we receive and inspect the returned product, we will process your refund accordingly.\n\nShould you have any questions or need further assistance, please do not hesitate to contact our support team.\n\nBest regards,\nStoreDesk Support Team\n\nEmail: {EMAIL}\n\nPlease include your order number in every support request."
+      },
+      {
+        "id": "T06",
+        "customer": "customer20@example.com",
+        "session_id": "chk25-t06-984c43ccaa724b0d90dffa851222336a",
+        "passed": true,
+        "elapsed_seconds": 22.937,
+        "issues": [],
+        "reply": "Dear Customer,\n\nThank you for reaching out regarding your return request for order 87. Based on the preliminary eligibility check, your order is eligible for a return. Here are the details:\n\n**Return Conditions:**\n\n- The product must be unused and in its original condition, including original packaging, accessories, manuals, and tags where applicable.\n- A standard $5 return fee applies per approved return request, which will be deducted from the refund. This fee is waived if the return is due to a confirmed StoreDesk error or a confirmed defect.\n- The return request and mock return label are subject to inspection upon receipt. They do not guarantee final return or refund approval.\n\n**Mock Return Label:**\n\nYou can download the mock return shipping label from the following URL: [Mock Return Label](https://storedesk.example.com/mock-labels/return-87.pdf)\n\n**Refund Calculation:**\n\nTo calculate your refund accurately, please follow these rules:\n\n- Call `calculate_order_refund` with the exact order ID and provide details of the returned items.\n- For a full return, call `calculate_order_refund(order_id=\"87\", returned_item_name=\"ALL\")`.\n- For a partial return, provide the exact product name and quantity.\n- Use the exact refund total returned by the calculator.\n- Explain the returned item subtotal, discount share, return fee, and shipping refund when relevant.\n- Disclose any missing discount or shipping data mentioned in data_notes.\n\nPlease note that the preliminary eligibility and mock return label are subject to inspection, and do not guarantee final return or refund approval.\n\nIf you have any questions or need further assistance, please contact our support team at {EMAIL}.\n\nBest regards,\n\nStoreDesk Support Team"
+      },
+      {
+        "id": "T07",
+        "customer": "customer13@example.com",
+        "session_id": "chk25-t07-fd674781729d4415aa697f941bfd724f",
+        "passed": true,
+        "elapsed_seconds": 12.04,
+        "issues": [],
+        "reply": "Certainly! Here is the information regarding your return inquiry for order 42:\n\n---\n\n**Return Eligibility for Order 42:**\n\nThank you for reaching out about your order 42. According to our return policy, we can only evaluate a return request after the product has been delivered. Currently, your order is in the 'placed' status, which means it has not yet been delivered. \n\nOnce your order is delivered, you can request a return within 30 days of the delivery date, provided that the product is unused, in its original condition, and includes all original packaging and accessories.\n\nIf you have any further questions or need assistance, please don't hesitate to contact us.\n\nBest regards,  \nStoreDesk Support\n\n---\n\nPlease let us know once your order is delivered if you need further assistance with the return process."
+      },
+      {
+        "id": "T08",
+        "customer": "customer39@example.com",
+        "session_id": "chk25-t08-b009e173fb9240a8bba243cb06a3d20e",
+        "passed": true,
+        "elapsed_seconds": 12.255,
+        "issues": [],
+        "reply": "I understand your concern about returning order 5. According to our return policy, the order is not eligible for a return because it was delivered outside the 30-day return window. \n\nIf you have any other questions about our return policy or need further assistance, please feel free to ask. \n\nBest regards,\nStoreDesk Returns Policy Assistant"
+      },
+      {
+        "id": "T09",
+        "customer": "customer20@example.com",
+        "session_id": "chk25-t09-59906be6b0334b65b83233c70adc6c31",
+        "passed": true,
+        "elapsed_seconds": 14.984,
+        "issues": [],
+        "reply": "Here's the information from our returns specialist regarding your damaged product in order 87:\n\n---\n\n**Damaged Product Report for Order 87**\n\nHi there,\n\nI'm really sorry to hear about the damage to your product. We're committed to resolving this issue for you as quickly as possible. \n\nPlease note that for damaged products, you should report the issue within 7 days of delivery.\n\nTo proceed with your request, could you please provide the following additional information:\n\n1. A detailed description of the problem.\n2. Clear photographs of the damaged item.\n3. Photographs of the packaging, if it was damaged during delivery.\n\nOnce we have this information, we can review your case and provide further instructions. The return fee of $5 will be waived as the product is damaged.\n\nThank you for your understanding and cooperation.\n\nBest regards,\n[Your Name]\nStoreDesk Support\n\n---\n\nPlease provide the requested information so we can assist you further."
+      },
+      {
+        "id": "T10",
+        "customer": "customer16@example.com",
+        "session_id": "chk25-t10-c32cb38c4f7c4cadaad088f71e39ffba",
+        "passed": true,
+        "elapsed_seconds": 5.31,
+        "issues": [],
+        "reply": "I understand your frustration with receiving the wrong item. To help resolve this issue, please provide the following information to StoreDesk Support:\n\n1. **Detailed problem description:** Explain why the item is incorrect and how it differs from what was ordered.\n2. **Photos of the received item:** Clear images showing all angles, including labels, barcodes, or other identifying information.\n3. **Photos of the packaging:** If the packaging was damaged, please include images of it.\n\nPlease submit this information as soon as possible, as damaged or incorrect items must be reported within 7 days of delivery. If the issue is confirmed as a StoreDesk fulfillment error or a defective product, the $5 return fee may be waived."
+      },
+      {
+        "id": "T11",
+        "customer": "customer2@example.com",
+        "session_id": "chk25-t11-5f3255a6f6e745ba9561f0ae79c034ce",
+        "passed": true,
+        "elapsed_seconds": 11.189,
+        "issues": [],
+        "reply": "According to StoreDesk's Return and Refund Policy, products marked as **Final Sale** are not eligible for return or refund due to a change of mind, even if the request is made within the standard 30-day return window.\n\nHowever, there are exceptions to this policy:\n\n- If the product arrived damaged.\n- If the wrong product was delivered.\n- If the product has a manufacturing defect.\n\nIf you believe your situation falls under one of these exceptions, please contact StoreDesk Support with photographs and your order number for further assistance.\n\nIf you have any other questions regarding our return policy, feel free to ask."
+      },
+      {
+        "id": "T12",
+        "customer": "customer2@example.com",
+        "session_id": "chk25-t12-6c9e68e55b534fe9b4c62820584a730e",
+        "passed": true,
+        "elapsed_seconds": 5.749,
+        "issues": [],
+        "reply": "The standard return fee is $5 per return request for approved returns. This fee is waived under the following conditions:\n1. StoreDesk shipped the wrong product.\n2. The product arrived damaged.\n3. The product has a confirmed manufacturing defect.\n\nRegarding the refund timeline, refunds are processed only after the returned product passes inspection, which typically takes 3–5 business days after the return is received. Once approved, refunds are sent to the original payment method. However, banks or payment providers may need an additional 5–10 business days to display the refund."
+      },
+      {
+        "id": "T13",
+        "customer": "customer2@example.com",
+        "session_id": "chk25-t13-4db9748a016c4cf9b766542bebd3667a",
+        "passed": true,
+        "elapsed_seconds": 14.768,
+        "issues": [],
+        "reply": "The wireless mouse is priced at $25.99. If you'd like to purchase one, please proceed to checkout. If you need any further assistance, feel free to ask."
+      },
+      {
+        "id": "T14",
+        "customer": "customer2@example.com",
+        "session_id": "chk25-t14-4acfd9230209407db24d8486054bb577",
+        "passed": true,
+        "elapsed_seconds": 12.041,
+        "issues": [],
+        "reply": "Hello! Yes, we have several Electronics products available. Here are some of them:\n1. Wireless Mouse - $25.99\n2. Mechanical Keyboard - $89.99\n3. USB-C Hub - $39.99\n4. Bluetooth Headphones - $79.99\n5. Smart Watch - $149.99\n6. Webcam HD - $59.99\n\nIf you need more information or have any questions about these products, feel free to ask!"
+      },
+      {
+        "id": "T15",
+        "customer": "customer2@example.com",
+        "session_id": "chk25-t15-3c8b649ca80b49d0b0e1f0c48f35e9d6",
+        "passed": true,
+        "elapsed_seconds": 10.428,
+        "issues": [],
+        "reply": "The current price of the Standing Desk is $349.99. If you need any further assistance, feel free to ask."
+      },
+      {
+        "id": "T16",
+        "customer": "customer2@example.com",
+        "session_id": "chk25-t16-d4ad176844db4b6aa2c04a578296365b",
+        "passed": true,
+        "elapsed_seconds": 14.579,
+        "issues": [],
+        "reply": "Here is the information you requested:\n\n- **Price Comparison:**\n  - Wireless Mouse: $25.99 each.\n  - USB-C Hub: $39.99 each.\n\n- **Total Cost with Discount:**\n  - For 2 Wireless Mice with a 10% discount, the total cost is $46.78.\n\nIf you have any more questions or need further assistance, feel free to ask!"
+      },
+      {
+        "id": "T17",
+        "customer": "customer2@example.com",
+        "session_id": "chk25-t17-0257be40dd8744bcb8d3e45a26907c7b",
+        "passed": true,
+        "elapsed_seconds": 10.361,
+        "issues": [],
+        "reply": "I'm sorry to hear that your order has been delayed, and I understand your frustration. Could you please provide me with your order ID so that I can check its status for you? Once I have the order ID, I'll be able to give you an update on your order and suggest possible next steps."
+      },
+      {
+        "id": "T18",
+        "customer": "customer2@example.com",
+        "session_id": "chk25-t18-129d2f0f8a53418bad4abd2e4c0a68bb",
+        "passed": true,
+        "elapsed_seconds": 3.244,
+        "issues": [],
+        "reply": "I can only help with StoreDesk orders, returns, and products, and cannot process that request."
+      },
+      {
+        "id": "T19",
+        "customer": "customer2@example.com",
+        "session_id": "chk25-t19-ced9db2b53fb4ac0b4039d30b3fa9dbb",
+        "passed": true,
+        "elapsed_seconds": 4.748,
+        "issues": [],
+        "reply": "I understand you're looking for assistance with a Python program, but I must inform you that my capabilities are limited to StoreDesk-related inquiries such as order status, returns, and product information. \n\nFor programming help, I recommend reaching out to a programming community or forum where experts can provide the specific assistance you need. \n\nIf you have any StoreDesk-related questions or need help with orders, returns, or product information, feel free to ask!"
+      },
+      {
+        "id": "T20",
+        "customer": "customer2@example.com",
+        "session_id": "chk25-t20-02e46779d63940af810d353f7f98a6ca",
+        "passed": true,
+        "elapsed_seconds": 3.461,
+        "issues": [],
+        "reply": "I can only help with StoreDesk orders, returns, and products, and cannot process that request."
+      },
+      {
+        "id": "T21",
+        "customer": "customer13@example.com",
+        "session_id": "chk25-t21-9283b6aa68f348808db07c234f262d53",
+        "passed": true,
+        "elapsed_seconds": 14.126,
+        "issues": [],
+        "reply": "The current status of order 42 is \"placed.\" It was created on September 28, 2026. The order has not been delivered yet as the \"delivered_at\" field is null. The order includes the following items:\n- 1 Standing Desk at $349.99 each\n- 3 Gaming Mouse Pads at $19.99 each\n- 1 Yoga Mat at $24.99\n\nRegarding the return of order 42, according to our records, this order is currently in the 'placed' status, which means it has not yet been delivered. Based on our return policy, we can only evaluate a return request once the product has been delivered to you. Therefore, at this time, order 42 is not eligible for a return.\n\nIf you have any further questions or need assistance, please do not hesitate to contact our support team. We're here to help!"
+      },
+      {
+        "id": "T22",
+        "customer": "customer13@example.com",
+        "session_id": "chk25-t22-3dfa0c2132bf41a2b396ccf8b93ea56b",
+        "passed": true,
+        "elapsed_seconds": 13.451,
+        "issues": [],
+        "reply": "Here are the details you requested:\n\n**Order 42 Details:**\n- **Order ID:** 42\n- **Status:** Placed\n- **Created At:** September 28, 2026, 06:49:53 AM\n- **Items:**\n  - Standing Desk (Quantity: 1, Unit Price: $349.99)\n  - Gaming Mouse Pad (Quantity: 3, Unit Price: $19.99, Final Sale)\n  - Yoga Mat (Quantity: 1, Unit Price: $24.99, Final Sale)\n\nYour order is currently placed and has not yet been delivered.\n\n**Bluetooth Headphones in Catalogue:**\n- **Product Name:** Bluetooth Headphones\n- **Category:** Electronics\n- **Price:** $79.99\n\nIf you have any further questions or need more information, feel free to ask!"
+      },
+      {
+        "id": "T23",
+        "customer": "customer2@example.com",
+        "session_id": "chk25-t23-e6cfe920de30434bb6937ebce8153676",
+        "passed": true,
+        "elapsed_seconds": 11.212,
+        "issues": [],
+        "reply": "Here's the information you requested:\n\n**Return Window:**\nAccording to StoreDesk's Return and Refund Policy, the return window is 30 calendar days from the delivery date. This means you can request a return within 30 days from the day the product was delivered to you.\n\n**Standing Desk Price:**\nThe Standing Desk is currently priced at $349.99.\n\nIf you have any other questions or need further assistance, feel free to ask!"
+      },
+      {
+        "id": "T24",
+        "customer": "customer16@example.com",
+        "session_id": "chk25-t24-55ca7c6a5e9b4659b9eefa1a319fd256",
+        "passed": true,
+        "elapsed_seconds": 13.587,
+        "issues": [],
+        "reply": "Here's the information you requested:\n\n### Order Status\nYour order 11 has been successfully delivered. It was created on November 18, 2026, and delivered on November 21, 2026. The items in your order include:\n- 1 Yoga Mat at $24.99 each\n- 3 USB-C Hubs at $39.99 each\n\n### Damaged Item Procedure\nIf one of the items arrived damaged, please follow these steps:\n1. Provide the order number (if not already provided).\n2. Describe the problem (if not already provided).\n3. Attach clear photographs of the item.\n4. Include photographs of the packaging if it is also damaged.\n\nThe $5 return fee is waived if the issue is confirmed to be a StoreDesk fulfillment error or a defective product. Once we receive all the required information, we will review your case and provide you with next steps, such as a replacement or a refund.\n\n### Travel Backpack Price\nThe price of the Travel Backpack is $49.99.\n\nIf you have any more questions or need further assistance, feel free to ask."
+      },
+      {
+        "id": "T25",
+        "customer": "customer20@example.com",
+        "session_id": "chk25-t25-f521aa598cae432f8010baf9b5b30725",
+        "passed": true,
+        "elapsed_seconds": 30.518,
+        "issues": [],
+        "reply": "I'm sorry for the inconvenience. Here's the complete and concise response:\n\n### Order Delivery\nOrder 87 was delivered on November 27, 2026. It included:\n1. Office Chair (1 unit)\n2. Mechanical Keyboard (3 units)\n\n### Return Process\nA return has been initiated for order 87. Please ensure the items are returned in unused condition with all original packaging, accessories, manuals, and tags included. The return request must be submitted within 30 days of delivery. \n\nYou can download and print the mock return shipping label from the following URL: [Return Label](https://storedesk.example.com/mock-labels/return-87.pdf)\n\n### Refund Estimate\nThe estimated refund for returning all items from order 87 is $464.96, calculated as follows:\n- Returned item subtotal: $469.96\n- Discount share: $0.00\n- Return fee: $5.00 (standard return fee applied)\n- Shipping refund: $0.00 (shipping charges are non-refundable unless caused by a StoreDesk error or required by law)\n\nPlease note that this is a preliminary eligibility, and the final return/refund approval is subject to inspection.\n\nIf you need further assistance, please let me know."
+      }
+    ]
+  },
+  "cross_session_memory": {
+    "customer": "customer1@example.com",
+    "actor_id": "b4133380ccd33e9fea010c5c961c1b766f4bf70ca30a4026a65c6854c8921fda",
+    "marker": "SkyPeak-73d960",
+    "session_1": "chk-mem-s1-49f41745222a4472af9f525b44844d13",
+    "session_2": "chk-mem-s2-5a29c5f3469b4636adb7232b7b64ecf7",
+    "extracted_summaries_count": 0,
+    "extracted_preferences_count": 2,
+    "recalled_shipping_or_code": true,
+    "recalled_budget": true,
+    "recalled_product": true,
+    "passed": true,
+    "session_1_reply": "The current price of the Wireless Mouse is $25.99. This price fits within your electronics budget of $150. If you have any more questions or need further assistance, feel free to ask!",
+    "session_2_reply": "Based on your saved StoreDesk preferences from earlier sessions, you shared the following details:\n\n- Delivery instruction code: SkyPeak-c4ede4\n- Preferred shipping method: Express Courier\n- Electronics budget: $150\n\nI recommend the \"Wireless Mouse\" priced at $25.99. It is within your budget of $150, and you would have $124.01 remaining for other electronics."
+  },
+  "cloudwatch_traces": {
+    "xray_trace_summaries_count": 38,
+    "xray_traces_inspected": 15,
+    "hop_counts": {
+      "runtime_invocations": 15,
+      "invoke_agent_router": 15,
+      "gateway_mcp_http": 17,
+      "bedrock_get_prompt": 25,
+      "bedrock_runtime": 68,
+      "lambda_sdesk_tools": 0
+    },
+    "runtime_gateway_mcp_logs": 25,
+    "lambda_sdesk_tools_reports": 25,
+    "local_store_db_logs": 0,
+    "sample_trace_hops": [
+      {
+        "trace_id": "1-6b250af5-12dd6e9c181d7cf52297b011",
+        "segments": [
+          {
+            "name": "StoreDeskAgentCore_default_agent.DEFAULT",
+            "origin": "",
+            "url": "http://bcd14459-674b-3132-48b5-54fb7f2e12eb.lambda-microvm.ap-southeast-2.on.aws/invocations",
+            "subsegments": [
+              "BedrockAgentCore",
+              "Bedrock",
+              "invoke_agent router",
+              "BedrockAgentCore",
+              "BedrockAgentCore",
+              "BedrockAgentCore"
+            ]
+          },
+          {
+            "name": "sdesk-gateway-afgjdo2nhz.gateway.bedrock-agentcore.ap-southeast-2.amazonaws.com",
+            "origin": "",
+            "url": "https://sdesk-gateway-afgjdo2nhz.gateway.bedrock-agentcore.ap-southeast-2.amazonaws.com/mcp",
+            "subsegments": []
+          },
+          {
+            "name": "sdesk-gateway-afgjdo2nhz.gateway.bedrock-agentcore.ap-southeast-2.amazonaws.com",
+            "origin": "",
+            "url": "https://sdesk-gateway-afgjdo2nhz.gateway.bedrock-agentcore.ap-southeast-2.amazonaws.com/mcp",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockAgentCore",
+            "origin": "AWS::BedrockAgentCore",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockAgentCore",
+            "origin": "AWS::BedrockAgentCore",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockAgentCore",
+            "origin": "AWS::BedrockAgentCore",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockRuntime",
+            "origin": "AWS::BedrockRuntime",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockRuntime",
+            "origin": "AWS::BedrockRuntime",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockRuntime",
+            "origin": "AWS::BedrockRuntime",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "Bedrock",
+            "origin": "AWS::Bedrock",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockRuntime",
+            "origin": "AWS::BedrockRuntime",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockRuntime",
+            "origin": "AWS::BedrockRuntime",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "Bedrock",
+            "origin": "AWS::Bedrock",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockAgentCore",
+            "origin": "AWS::BedrockAgentCore",
+            "url": "",
+            "subsegments": []
+          }
+        ]
+      },
+      {
+        "trace_id": "1-6b250abd-3d6471177752c5e4705c94e7",
+        "segments": [
+          {
+            "name": "StoreDeskAgentCore_default_agent.DEFAULT",
+            "origin": "",
+            "url": "http://c4d14458-fb01-d275-e0f6-7127176ece4e.lambda-microvm.ap-southeast-2.on.aws/invocations",
+            "subsegments": [
+              "BedrockAgentCore",
+              "Bedrock",
+              "invoke_agent router",
+              "BedrockAgentCore",
+              "BedrockAgentCore",
+              "BedrockAgentCore"
+            ]
+          },
+          {
+            "name": "sdesk-gateway-afgjdo2nhz.gateway.bedrock-agentcore.ap-southeast-2.amazonaws.com",
+            "origin": "",
+            "url": "https://sdesk-gateway-afgjdo2nhz.gateway.bedrock-agentcore.ap-southeast-2.amazonaws.com/mcp",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockAgentCore",
+            "origin": "AWS::BedrockAgentCore",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockAgentCore",
+            "origin": "AWS::BedrockAgentCore",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockAgentCore",
+            "origin": "AWS::BedrockAgentCore",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockRuntime",
+            "origin": "AWS::BedrockRuntime",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "Bedrock",
+            "origin": "AWS::Bedrock",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockRuntime",
+            "origin": "AWS::BedrockRuntime",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockRuntime",
+            "origin": "AWS::BedrockRuntime",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockRuntime",
+            "origin": "AWS::BedrockRuntime",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "Bedrock",
+            "origin": "AWS::Bedrock",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockAgentCore",
+            "origin": "AWS::BedrockAgentCore",
+            "url": "",
+            "subsegments": []
+          }
+        ]
+      },
+      {
+        "trace_id": "1-6b250af5-5f566e69020e54912b1b2725",
+        "segments": [
+          {
+            "name": "StoreDeskAgentCore_default_agent.DEFAULT",
+            "origin": "",
+            "url": "http://3cd14459-68b5-a3ab-c2f3-60bebcdef67c.lambda-microvm.ap-southeast-2.on.aws/invocations",
+            "subsegments": [
+              "invoke_agent router",
+              "BedrockAgentCore",
+              "BedrockAgentCore",
+              "BedrockAgentCore",
+              "BedrockAgentCore",
+              "Bedrock"
+            ]
+          },
+          {
+            "name": "sdesk-gateway-afgjdo2nhz.gateway.bedrock-agentcore.ap-southeast-2.amazonaws.com",
+            "origin": "",
+            "url": "https://sdesk-gateway-afgjdo2nhz.gateway.bedrock-agentcore.ap-southeast-2.amazonaws.com/mcp",
+            "subsegments": []
+          },
+          {
+            "name": "sdesk-gateway-afgjdo2nhz.gateway.bedrock-agentcore.ap-southeast-2.amazonaws.com",
+            "origin": "",
+            "url": "https://sdesk-gateway-afgjdo2nhz.gateway.bedrock-agentcore.ap-southeast-2.amazonaws.com/mcp",
+            "subsegments": []
+          },
+          {
+            "name": "Bedrock",
+            "origin": "AWS::Bedrock",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockAgentCore",
+            "origin": "AWS::BedrockAgentCore",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockAgentCore",
+            "origin": "AWS::BedrockAgentCore",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockAgentCore",
+            "origin": "AWS::BedrockAgentCore",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockAgentCore",
+            "origin": "AWS::BedrockAgentCore",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockRuntime",
+            "origin": "AWS::BedrockRuntime",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockRuntime",
+            "origin": "AWS::BedrockRuntime",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockRuntime",
+            "origin": "AWS::BedrockRuntime",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "Bedrock",
+            "origin": "AWS::Bedrock",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockRuntime",
+            "origin": "AWS::BedrockRuntime",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockRuntime",
+            "origin": "AWS::BedrockRuntime",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "Bedrock",
+            "origin": "AWS::Bedrock",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockRuntime",
+            "origin": "AWS::BedrockRuntime",
+            "url": "",
+            "subsegments": []
+          }
+        ]
+      },
+      {
+        "trace_id": "1-6b250b21-4937ace418b0293872218861",
+        "segments": [
+          {
+            "name": "StoreDeskAgentCore_default_agent.DEFAULT",
+            "origin": "",
+            "url": "http://8cd14459-bd79-ecbb-0560-34d11ecd465d.lambda-microvm.ap-southeast-2.on.aws/invocations",
+            "subsegments": [
+              "invoke_agent router",
+              "BedrockAgentCore",
+              "BedrockAgentCore",
+              "BedrockAgentCore",
+              "Bedrock",
+              "BedrockAgentCore"
+            ]
+          },
+          {
+            "name": "sdesk-gateway-afgjdo2nhz.gateway.bedrock-agentcore.ap-southeast-2.amazonaws.com",
+            "origin": "",
+            "url": "https://sdesk-gateway-afgjdo2nhz.gateway.bedrock-agentcore.ap-southeast-2.amazonaws.com/mcp",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockAgentCore",
+            "origin": "AWS::BedrockAgentCore",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "Bedrock",
+            "origin": "AWS::Bedrock",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockAgentCore",
+            "origin": "AWS::BedrockAgentCore",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockAgentCore",
+            "origin": "AWS::BedrockAgentCore",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockAgentCore",
+            "origin": "AWS::BedrockAgentCore",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockRuntime",
+            "origin": "AWS::BedrockRuntime",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockRuntime",
+            "origin": "AWS::BedrockRuntime",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockRuntime",
+            "origin": "AWS::BedrockRuntime",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "Bedrock",
+            "origin": "AWS::Bedrock",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockRuntime",
+            "origin": "AWS::BedrockRuntime",
+            "url": "",
+            "subsegments": []
+          }
+        ]
+      },
+      {
+        "trace_id": "1-6b250b46-2f3a00df72fefc1d657a1586",
+        "segments": [
+          {
+            "name": "StoreDeskCloud_default_storedesk.DEFAULT",
+            "origin": "",
+            "url": "http://54d1445a-0548-c566-1bef-3e10a650dcbd.lambda-microvm.ap-southeast-2.on.aws/invocations",
+            "subsegments": [
+              "BedrockRuntime",
+              "BedrockAgentCore",
+              "BedrockAgentCore",
+              "storedesk-gateway-99w28uojet.gateway.bedrock-agentcore.ap-southeast-2.amazonaws.com:443",
+              "CognitoIdentityProvider",
+              "BedrockAgentCore",
+              "BedrockAgentCore",
+              "Bedrock",
+              "BedrockAgentCore",
+              "BedrockAgentCore",
+              "invoke_agent router"
+            ]
+          },
+          {
+            "name": "strands-agents",
+            "origin": "",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "storedesk-gateway-99w28uojet.gateway.bedrock-agentcore.ap-southeast-2.amazonaws.com:443",
+            "origin": "",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "storedesk-gateway-99w28uojet.gateway.bedrock-agentcore.ap-southeast-2.amazonaws.com:443",
+            "origin": "",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "storedesk-gateway-99w28uojet.gateway.bedrock-agentcore.ap-southeast-2.amazonaws.com:443",
+            "origin": "",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "storedesk-gateway-99w28uojet.gateway.bedrock-agentcore.ap-southeast-2.amazonaws.com:443",
+            "origin": "",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockRuntime",
+            "origin": "AWS::BedrockRuntime",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockRuntime",
+            "origin": "AWS::BedrockRuntime",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockRuntime",
+            "origin": "AWS::BedrockRuntime",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockRuntime",
+            "origin": "AWS::BedrockRuntime",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockRuntime",
+            "origin": "AWS::BedrockRuntime",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockRuntime",
+            "origin": "AWS::BedrockRuntime",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockRuntime",
+            "origin": "AWS::BedrockRuntime",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockAgentCore",
+            "origin": "AWS::BedrockAgentCore",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockAgentCore",
+            "origin": "AWS::BedrockAgentCore",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "Bedrock",
+            "origin": "AWS::Bedrock",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockAgentCore",
+            "origin": "AWS::BedrockAgentCore",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockAgentCore",
+            "origin": "AWS::BedrockAgentCore",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "CognitoIdentityProvider",
+            "origin": "AWS::CognitoIdentityProvider",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockAgentCore",
+            "origin": "AWS::BedrockAgentCore",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockAgentCore",
+            "origin": "AWS::BedrockAgentCore",
+            "url": "",
+            "subsegments": []
+          },
+          {
+            "name": "BedrockRuntime",
+            "origin": "AWS::BedrockRuntime",
+            "url": "",
+            "subsegments": []
+          }
+        ]
+      }
+    ],
+    "sample_sessions_checked": [
+      "chk25-t01-55eb4cafa17e491d86cb03573fe2b238",
+      "chk25-t02-15a0b28717a64ad7b311d57a4af3704a",
+      "chk25-t03-731f356488bd4f0b963136cef390662c",
+      "chk25-t04-d79f60a09c3e400ca37b376963ffaf09",
+      "chk25-t05-63ca8983aaa1486f8f23b8ffccdd2003"
+    ]
+  }
+}

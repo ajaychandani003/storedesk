@@ -37,7 +37,7 @@ def _normalize_guardrail_version(raw: str | None) -> str | None:
 
 GUARDRAIL_ID = os.getenv("STORE_DESK_GUARDRAIL_ID", "gn3ctfl54vpd").strip() or None
 GUARDRAIL_VERSION = _normalize_guardrail_version(
-    os.getenv("STORE_DESK_GUARDRAIL_VERSION", "3")
+    os.getenv("STORE_DESK_GUARDRAIL_VERSION", "5")
 )
 GUARDRAIL_TRACE = os.getenv("STORE_DESK_GUARDRAIL_TRACE", "enabled").strip() or "enabled"
 

@@ -1,5 +1,8 @@
-﻿import json
+import ast
 from datetime import date, datetime
+from decimal import Decimal, ROUND_HALF_UP
+import json
+import operator
 from pathlib import Path
 
 DATA_PATH = Path(__file__).parent / "store_data.json"
@@ -17,6 +20,9 @@ TOOL_NAMES = {
     "list_customer_orders",
     "search_products",
     "check_return_eligibility",
+    "create_mock_return_label",
+    "calculate_order_refund",
+    "calculator",
 }
 
 
@@ -176,7 +182,11 @@ def check_return_eligibility(order_id, caller_email):
     if order["status"].lower() != "delivered":
         return {
             "eligible": False,
-            "reason": "The order must be delivered before a return can be evaluated.",
+            "order_status": order["status"],
+            "reason": (
+                f"Order {order['id']} currently has status '{order['status']}'. "
+                "The order must be delivered before a return can be evaluated."
+            ),
         }
 
     items = order["items"]
@@ -235,6 +245,199 @@ def check_return_eligibility(order_id, caller_email):
     }
 
 
+_AST_BIN_OPS = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+    ast.FloorDiv: operator.floordiv,
+    ast.Mod: operator.mod,
+    ast.Pow: operator.pow,
+}
+
+_AST_UNARY_OPS = {
+    ast.UAdd: operator.pos,
+    ast.USub: operator.neg,
+}
+
+_AST_FUNCS = {
+    "abs": abs,
+    "min": min,
+    "max": max,
+    "round": round,
+}
+
+
+def _eval_ast_node(node):
+    if isinstance(node, ast.Expression):
+        return _eval_ast_node(node.body)
+    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+        return float(node.value)
+    if isinstance(node, ast.BinOp) and type(node.op) in _AST_BIN_OPS:
+        left = _eval_ast_node(node.left)
+        right = _eval_ast_node(node.right)
+        if isinstance(node.op, ast.Pow) and abs(right) > 1000:
+            raise ValueError("Exponent out of range.")
+        return _AST_BIN_OPS[type(node.op)](left, right)
+    if isinstance(node, ast.UnaryOp) and type(node.op) in _AST_UNARY_OPS:
+        return _AST_UNARY_OPS[type(node.op)](_eval_ast_node(node.operand))
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+        fn = _AST_FUNCS.get(node.func.id)
+        if fn is None or node.keywords:
+            raise ValueError(f"Unsupported function: {node.func.id}")
+        args = [_eval_ast_node(arg) for arg in node.args]
+        return fn(*args)
+    raise ValueError("Unsupported mathematical expression.")
+
+
+def calculator(expression):
+    """Evaluate a basic mathematical arithmetic expression safely via AST."""
+    if not isinstance(expression, str) or not expression.strip():
+        raise ValueError("A mathematical expression string is required.")
+    cleaned = expression.strip().replace("$", "").replace(",", "")
+    tree = ast.parse(cleaned, mode="eval")
+    value = _eval_ast_node(tree)
+    if isinstance(value, float) and value.is_integer():
+        formatted = int(value)
+    elif isinstance(value, float):
+        formatted = round(value, 6)
+    else:
+        formatted = value
+    return {"expression": expression, "result": formatted}
+
+
+def create_mock_return_label(order_id, caller_email):
+    """Generate a mock return shipping label for an owned order."""
+    order = get_owned_order(order_id, caller_email)
+    if not order:
+        return {
+            "status": "error",
+            "order_id": str(order_id),
+            "error": "Order was not found or does not belong to you.",
+        }
+    return {
+        "order_id": str(order["id"]),
+        "label_id": f"MOCK-RET-{order['id']}",
+        "label_url": f"https://storedesk.example.com/mock-labels/return-{order['id']}.pdf",
+        "carrier": "StoreDesk Return Carrier (Mock)",
+        "status": "generated",
+        "note": (
+            "Mock return label generated after preliminary eligibility check. "
+            "Final return approval and refund remain subject to warehouse inspection."
+        ),
+    }
+
+
+def _money(value: Decimal) -> Decimal:
+    return value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
+def calculate_order_refund(
+    order_id,
+    caller_email,
+    returned_items=None,
+    discount_total=0.0,
+    shipping_amount=0.0,
+    faulty=False,
+):
+    """Calculate the refund breakdown for a full or partial return of an owned order."""
+    order = get_owned_order(order_id, caller_email)
+    if not order:
+        return {
+            "order_id": str(order_id),
+            "error": "Order was not found or does not belong to you.",
+        }
+
+    order_items = order.get("items", [])
+    if not order_items:
+        return {
+            "order_id": str(order["id"]),
+            "error": "Order contains no items.",
+        }
+
+    original_subtotal = sum(
+        Decimal(str(item["unit_price"])) * Decimal(str(item["quantity"]))
+        for item in order_items
+    )
+
+    by_pid = {str(item.get("product_id")): item for item in order_items}
+    by_name = {
+        str(item.get("product_name") or item.get("name") or "").strip().lower(): item
+        for item in order_items
+    }
+
+    selected_lines = []
+    # Treat empty list or sentinel entries like {"name": "ALL"} as a full-order return.
+    has_all_sentinel = bool(returned_items) and any(
+        isinstance(req, dict)
+        and (
+            str(req.get("name", "")).strip().lower() in {"all", "full", "*"}
+            or str(req.get("product_id", "")).strip().lower() in {"all", "full", "*"}
+        )
+        for req in returned_items
+    )
+    if returned_items and not has_all_sentinel:
+        for req in returned_items:
+            if not isinstance(req, dict):
+                continue
+            item = None
+            if req.get("product_id") is not None:
+                item = by_pid.get(str(req["product_id"]))
+            if item is None and req.get("name"):
+                item = by_name.get(str(req["name"]).strip().lower())
+            if item is None:
+                continue
+            raw_qty = req.get("quantity")
+            req_qty = int(raw_qty) if raw_qty is not None else int(item["quantity"])
+            qty = max(0, min(req_qty, int(item["quantity"])))
+            if qty > 0:
+                selected_lines.append((item, qty))
+    else:
+        for item in order_items:
+            if not item.get("final_sale"):
+                selected_lines.append((item, int(item["quantity"])))
+
+    returned_value = sum(
+        Decimal(str(item["unit_price"])) * Decimal(str(qty))
+        for item, qty in selected_lines
+    )
+
+    discount_dec = Decimal(str(discount_total or 0))
+    shipping_dec = Decimal(str(shipping_amount or 0))
+    is_faulty = bool(faulty)
+
+    if original_subtotal > Decimal("0") and returned_value > Decimal("0"):
+        discount_share = _money(discount_dec * (returned_value / original_subtotal))
+    else:
+        discount_share = Decimal("0.00")
+
+    item_refund = _money(max(Decimal("0.00"), returned_value - discount_share))
+    return_fee = Decimal("0.00") if is_faulty else Decimal("5.00")
+    shipping_refund = _money(shipping_dec) if is_faulty else Decimal("0.00")
+    refund_total = _money(max(Decimal("0.00"), item_refund - return_fee + shipping_refund))
+
+    return {
+        "order_id": str(order["id"]),
+        "original_subtotal": float(_money(original_subtotal)),
+        "returned_item_subtotal": float(_money(returned_value)),
+        "discount_share": float(discount_share),
+        "item_refund": float(item_refund),
+        "return_fee": float(return_fee),
+        "shipping_refund": float(shipping_refund),
+        "refund_total": float(refund_total),
+        "faulty": is_faulty,
+        "returned_items": [
+            {
+                "product_id": item.get("product_id"),
+                "name": item.get("product_name") or item.get("name"),
+                "quantity": qty,
+                "unit_price": float(item["unit_price"]),
+            }
+            for item, qty in selected_lines
+        ],
+    }
+
+
 def lambda_handler(event, context):
     # Gateway validates the JWT. This Lambda trusts only the
     # token propagated through the configured Gateway header.
@@ -258,5 +461,23 @@ def lambda_handler(event, context):
         return check_return_eligibility(
             event["order_id"], caller_email
         )
+
+    if tool_name == "create_mock_return_label":
+        return create_mock_return_label(
+            event["order_id"], caller_email
+        )
+
+    if tool_name == "calculate_order_refund":
+        return calculate_order_refund(
+            event["order_id"],
+            caller_email,
+            returned_items=event.get("returned_items"),
+            discount_total=event.get("discount_total", 0.0),
+            shipping_amount=event.get("shipping_amount", 0.0),
+            faulty=event.get("faulty", False),
+        )
+
+    if tool_name == "calculator":
+        return calculator(event["expression"])
 
     raise ValueError("Unsupported tool.")

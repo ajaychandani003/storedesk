@@ -63,6 +63,72 @@
                 },
                 "required": ["order_id"]
               }
+            },
+            {
+              "name": "create_mock_return_label",
+              "description": "Generate a mock return shipping label for an authenticated customer's order.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "order_id": {
+                    "type": "string",
+                    "description": "The order ID."
+                  }
+                },
+                "required": ["order_id"]
+              }
+            },
+            {
+              "name": "calculate_order_refund",
+              "description": "Calculate the exact refund breakdown for a full or partial return of an authenticated customer's order.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "order_id": {
+                    "type": "string",
+                    "description": "The order ID."
+                  },
+                  "returned_items": {
+                    "type": "array",
+                    "description": "Optional list of {product_id, quantity} items being returned. Omit for full order return.",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "product_id": { "type": "integer" },
+                        "name": { "type": "string" },
+                        "quantity": { "type": "integer" }
+                      }
+                    }
+                  },
+                  "discount_total": {
+                    "type": "number",
+                    "description": "Optional original order discount amount."
+                  },
+                  "shipping_amount": {
+                    "type": "number",
+                    "description": "Optional original shipping fee paid."
+                  },
+                  "faulty": {
+                    "type": "boolean",
+                    "description": "True only for confirmed product defect or fulfillment error."
+                  }
+                },
+                "required": ["order_id"]
+              }
+            },
+            {
+              "name": "calculator",
+              "description": "Evaluate a mathematical arithmetic expression accurately.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "expression": {
+                    "type": "string",
+                    "description": "The arithmetic expression to evaluate, e.g. '25.99 * 2'."
+                  }
+                },
+                "required": ["expression"]
+              }
             }
           ]
         }

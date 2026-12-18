@@ -69,3 +69,14 @@ def extract_cognito_groups(authorization: str | None) -> list[str]:
 def is_staff_caller(authorization: str | None) -> bool:
     """Return True only when the validated JWT places the caller in the 'staff' group."""
     return STAFF_GROUP_NAME in extract_cognito_groups(authorization)
+
+
+def extract_caller_email(authorization: str | None) -> str | None:
+    """Return normalized caller email from JWT claims when present."""
+    claims = _decode_jwt_claims(authorization)
+    if not claims:
+        return None
+    email = claims.get("email")
+    if isinstance(email, str) and email.strip():
+        return email.strip().lower()
+    return None

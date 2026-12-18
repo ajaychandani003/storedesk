@@ -1,5 +1,6 @@
 import hashlib
 import os
+import subprocess
 import tempfile
 from pathlib import Path
 
@@ -23,7 +24,7 @@ SESSION_STORAGE_DIR = (
 )
 
 from app.agents.router import run_router
-from app.gateway_auth import is_staff_caller
+from app.gateway_auth import extract_caller_email, is_staff_caller
 
 
 app = BedrockAgentCoreApp()
@@ -230,29 +231,6 @@ def invoke_storedesk(
     if not session_id:
         raise ValueError("AgentCore session ID is missing.")
 
-    router_input = prompt.strip()
-
-    actor_id = None
-
-    if customer_email:
-        actor_id = get_actor_id(customer_email)
-
-        memory_context = build_memory_context(
-            actor_id=actor_id,
-            session_id=session_id,
-            query=prompt.strip(),
-        )
-
-        router_input = (
-            memory_context
-            + "APPLICATION CONTEXT (provided separately from the "
-            "customer's message; do not repeat this information "
-            "unless necessary):\n"
-            f"Customer email: {customer_email}\n\n"
-            "CUSTOMER MESSAGE:\n"
-            f"{prompt.strip()}"
-        )
-
     SESSION_STORAGE_DIR.mkdir(parents=True, exist_ok=True)
 
     print(f"[Runtime] Processing session: {session_id}")
@@ -271,6 +249,39 @@ def invoke_storedesk(
 
     if not authorization:
         raise PermissionError("Gateway Authorization header is missing.")
+
+    jwt_email = extract_caller_email(header_authorization or authorization)
+    memory_email = customer_email or jwt_email
+
+    router_input = prompt.strip()
+
+    actor_id = None
+
+    if memory_email:
+        actor_id = get_actor_id(memory_email)
+
+        memory_context = build_memory_context(
+            actor_id=actor_id,
+            session_id=session_id,
+            query=prompt.strip(),
+        )
+
+        if customer_email:
+            router_input = (
+                memory_context
+                + "APPLICATION CONTEXT (provided separately from the "
+                "customer's message; do not repeat this information "
+                "unless necessary):\n"
+                f"Customer email: {customer_email}\n\n"
+                "CUSTOMER MESSAGE:\n"
+                f"{prompt.strip()}"
+            )
+        elif memory_context:
+            router_input = (
+                memory_context
+                + "CUSTOMER MESSAGE:\n"
+                f"{prompt.strip()}"
+            )
 
     if not isinstance(authorization, str):
         raise ValueError("Gateway authorization must be a string.")
@@ -305,7 +316,11 @@ def invoke_storedesk(
         chart_collector=charts,
     )
 
-    if actor_id:
+    guardrail_blocked = (
+        "i can only help with storedesk orders, returns, and products, and cannot process that request"
+        in reply.lower()
+    )
+    if actor_id and not guardrail_blocked:
         try:
             save_conversation_event(
                 actor_id=actor_id,

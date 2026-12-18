@@ -8,7 +8,6 @@ from app.agent_mcp import (
     call_gateway_tool,
     create_bedrock_model,
 )
-from strands_tools import calculator
 from app.observability import StoreDeskObservabilityHook
 
 
@@ -28,6 +27,15 @@ def create_product_specialist(authorization: str):
         if category is not None:
             args["category"] = category
         return call_gateway_tool(authorization, "search_products", args)
+
+    @tool
+    def calculator(expression: str):
+        """Evaluate a mathematical arithmetic expression via the StoreDesk Gateway."""
+        return call_gateway_tool(
+            authorization,
+            "calculator",
+            {"expression": str(expression)},
+        )
 
     @tool
     def product_specialist(request: str) -> str:
@@ -51,7 +59,7 @@ def create_product_specialist(authorization: str):
         agent = Agent(
             name="product_specialist",
             model=model,
-            tools=[search_products, calculator.calculator],
+            tools=[search_products, calculator],
             system_prompt=load_product_system_prompt(),
             plugins=[
                 AgentSkills(

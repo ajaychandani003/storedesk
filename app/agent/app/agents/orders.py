@@ -46,11 +46,20 @@ def create_orders_specialist(authorization: str):
             region_name=AWS_REGION,
         )
 
+        system_prompt = (
+            load_orders_system_prompt()
+            + "\n\nAUTHENTICATION CONTEXT:\n"
+            "- The customer is already authenticated via Cognito JWT in this session.\n"
+            "- list_customer_orders() automatically scopes orders to the authenticated caller using trusted Gateway context.\n"
+            "- When the customer asks for their order history (even if no email is shown or the email was redacted as {EMAIL}), call list_customer_orders() directly without asking them for an email address.\n"
+            "- Never repeat raw email addresses in your response."
+        )
+
         agent = Agent(
             name="orders_specialist",
             model=model,
             tools=[get_order, list_customer_orders],
-            system_prompt=load_orders_system_prompt(),
+            system_prompt=system_prompt,
             hooks=[StoreDeskObservabilityHook()],
             callback_handler=None,
         )

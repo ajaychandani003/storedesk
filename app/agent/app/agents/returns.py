@@ -200,6 +200,9 @@ def _passes_fast_policy_check(
         "refund is approved",
         "return has been approved",
         "guaranteed refund",
+        "calculate_order_refund",
+        "create_mock_return_label",
+        "check_return_eligibility",
     )
     if any(phrase in lower for phrase in forbidden_phrases):
         return False
@@ -256,7 +259,13 @@ def create_returns_specialist(authorization: str):
                 f"Returns graph node '{final_node.node_id}' has no result"
             )
 
-        specialist_draft = str(final_node.result.result).strip()
+        raw_draft = str(final_node.result.result).strip()
+        specialist_draft = re.sub(
+            r"<thinking>.*?</thinking>",
+            "",
+            raw_draft,
+            flags=re.IGNORECASE | re.DOTALL,
+        ).strip()
 
         print("\n[Returns] Specialist Draft:")
         print(specialist_draft)

@@ -175,7 +175,19 @@ def create_router(
             session_id=session_id,
             storage_dir=str(resolved_dir)
         )
-    router_system_prompt = load_router_system_prompt()
+    router_system_prompt = (
+        load_router_system_prompt()
+        + "\n\nCUSTOMER MEMORY CONTEXT:\n"
+        "- A <memory>...</memory> block may precede the user message with verified preferences "
+        "and summaries from this authenticated customer's previous StoreDesk sessions.\n"
+        "- NEVER answer order status, return eligibility, return label generation, refund calculations, "
+        "or product price/catalogue requests from <memory> alone — ALWAYS call the appropriate specialist "
+        "(orders_specialist, returns_specialist, or product_specialist) so live Gateway tools run.\n"
+        "- When a customer shares shopping preferences (preferred shipping speed, product categories, "
+        "sizes, delivery preferences, or budget) for StoreDesk purchases, warmly acknowledge and confirm them.\n"
+        "- When a customer asks about preferences or context from earlier sessions, answer accurately "
+        "using the <memory> block (and also call product_specialist if they request product recommendations)."
+    )
     if include_insights:
         router_system_prompt += (
             "\n\n4. insights_agent (STAFF ONLY):\n"
@@ -264,19 +276,21 @@ def run_router(
 
     final_text = _invoke(router, user_message)
 
-    # Guard against transient Bedrock output content-filter false positives on stateless runs.
+    # Guard against transient empty output or Nova output content-filter false positives.
     if (
-        session_id is None
-        and "blocked by our content filters" in final_text.lower()
+        not final_text.strip()
+        or "blocked by our content filters" in final_text.lower()
     ):
         if not quiet:
-            print("[Router] Content filter triggered; asking router to rephrase cleanly...")
-        final_text = _invoke(
+            print("[Router] Empty or interrupted reply; retrying cleanly...")
+        retry_text = _invoke(
             router,
-            "Your previous reply was interrupted by an output filter. "
-            "Please provide the complete, concise customer-facing answer "
-            "using only the specialist results already retrieved above.",
+            "Your previous reply was empty or interrupted before finishing. "
+            "Call any needed specialist tool now and return a concise customer-facing answer "
+            "without any <thinking> tags.",
         )
+        if retry_text.strip():
+            final_text = retry_text
 
     if not quiet:
         print("[3] Router execution completed.")
